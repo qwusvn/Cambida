@@ -121,9 +121,12 @@ Codec routing (2.4.2+): a small ranged MP4 header probe decides the player.
 H.264 clips use the browser's native <video> element (hardware decoding and
 native audio); H.265 clips use the WASM decoder above. A clip that the HEVC
 demuxer rejects falls back to native playback, so mixed H.264/H.265
-recordings both work. Live preview likewise plays both codecs: WebRTC is used
-when the negotiated codec can actually be decoded, otherwise the page falls
-back to the server MJPEG stream (OpenCV decodes H.264 and H.265 alike).
+recordings both work. From 2.4.3, live preview uses the original server MJPEG
+sub stream directly on single-camera, cut and all-camera screens, without
+WebRTC negotiation (OpenCV decodes H.264 and H.265 alike). Replay and cut
+players show a loading indicator while fetching, buffering or seeking; it
+clears when video is ready or an error is reported. Camera configuration,
+the configured server port and the recording pipeline are unchanged.
 
 Audio extension (2.4.0): local MP4 audio is repackaged in-browser as an
 audio-only MP4 Blob, preserving timing/edit lists and original media bytes.
@@ -151,10 +154,10 @@ clip starts muted so browser autoplay restrictions cannot block video.
 
 ## Packaging
 
-Build 2.4.1 with:
+Build 2.4.3 with:
 
 ```powershell
-.\package_native.ps1 -Version 2.4.1
+.\package_native.ps1 -Version 2.4.3
 ```
 
 Every GitHub release from 2.3.0 onward must attach the complete
