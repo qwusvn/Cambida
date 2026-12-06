@@ -19,12 +19,10 @@ test('replay routes H.264 to the native player and H.265 to the WASM decoder',()
   assert.match(html,/disposeHevc\(player\);[\s\S]{0,220}?playReplayNative\(player,autoplay,Boolean\(info\?\.audio\)\)/,'a non-HEVC clip still falls back to native playback');
 });
 
-test('live preview falls back to codec-agnostic MJPEG when WebRTC cannot render HEVC',()=>{
+test('live preview uses codec-agnostic MJPEG without starting a WebRTC decoder',()=>{
   const html=fs.readFileSync('index.html','utf8');
-  assert.ok(html.includes('H265\\/90000'),'HEVC SDP payload is detected');
-  assert.match(html,/watchFrames\(\)/);
-  assert.match(html,/video\.videoWidth>0/);
-  assert.match(html,/fallbackLiveMjpeg\(\)/);
+  assert.match(html,/video\.srcObject=null;video\.hidden=true;\s*stream\.src=`\/cam/);
+  assert.doesNotMatch(html,/RTCPeerConnection|\/api\/go2rtc\/webrtc/);
 });
 
 test('inline adapter seeks, pauses, changes speed and restores native properties',async()=>{

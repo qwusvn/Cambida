@@ -3136,7 +3136,7 @@
   function setScreenLive(screen,isLive){
     const cut=screen==="cut",screenEl=$(cut?"cutScreen":"replayScreen"),video=$(cut?"cutPlayer":"videoPlayer"),stream=$(cut?"cutLiveStream":"liveStream"),loading=$(cut?"cutLiveLoading":"liveLoading"),button=$(cut?"cutLiveButton":"liveButton"),buttonText=$(cut?"cutLiveButtonText":"liveButtonText"),frame=$(cut?"cutPlayerFrame":"playerFrame");
     if(!screenEl||!video||!stream)return;
-    // Live receives video only. Muting also permits autoplay on a fresh tab.
+    // Live uses the original server MJPEG stream, independently of replay codecs.
     if(isLive){disposeHevc(video);video._hevcPending=false;video._nativeAudio=false;video.muted=true;}
     screenEl.classList.toggle("is-live",isLive);
     if(isLive){
@@ -3144,8 +3144,7 @@
       if(frame)frame.style.aspectRatio=getEffectiveLiveAspectRatio();
       if(stream._loadTimer){clearTimeout(stream._loadTimer);stream._loadTimer=null;}
       if(loading)loading.hidden=false;
-      stream.hidden=true;
-      stream._loadTimer=setTimeout(()=>{if(loading)loading.hidden=true;stream._loadTimer=null;},800);
+      stream.hidden=false;
       stream.onload=()=>{
         if(stream._loadTimer){clearTimeout(stream._loadTimer);stream._loadTimer=null;}
         if(loading)loading.hidden=true;
@@ -3168,70 +3167,8 @@
         const error=$(cut?"cutError":"watchError");
         if(error){error.textContent="Không thể mở hình ảnh trực tiếp từ camera.";error.hidden=false;}
       };
-      const fallbackLiveMjpeg=()=>{
-        if(video._webrtcPc){try{video._webrtcPc.close();}catch(_){}video._webrtcPc=null;}
-        video.srcObject=null;video.hidden=true;
-        stream.src=`/cam${CAMERA_ID}?stream=sub&view=live_preview&live=${Date.now()}`;
-      };
-      if(window.RTCPeerConnection){
-        if(video._webrtcPc){try{video._webrtcPc.close();}catch(_){}video._webrtcPc=null;}
-        const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
-        video._webrtcPc=pc;
-        // Browsers negotiate H.265 WebRTC but most cannot decode it, leaving a
-        // silent black frame. Verify real frames and use the server MJPEG path
-        // (works for both H.264 and H.265) when decoding never starts.
-        let watchdog=null;
-        const watchFrames=()=>{
-          if(watchdog){clearTimeout(watchdog);watchdog=null;}
-          const started=Date.now();let gotFrame=false;
-          if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(()=>{gotFrame=true;});
-          const check=()=>{
-            if(!screenEl.classList.contains("is-live")||video._webrtcPc!==pc)return;
-            if(gotFrame||video.videoWidth>0)return;
-            if(Date.now()-started>=4000){fallbackLiveMjpeg();return;}
-            watchdog=setTimeout(check,500);
-          };
-          watchdog=setTimeout(check,700);
-        };
-        pc.ontrack=(event)=>{
-          if(!screenEl.classList.contains("is-live")||video._webrtcPc!==pc)return;
-          if(stream._loadTimer){clearTimeout(stream._loadTimer);stream._loadTimer=null;}
-          if(loading)loading.hidden=true;
-          video.srcObject=event.streams[0];
-          video.play().catch(()=>{});
-          video.hidden=false;
-          stream.hidden=true;
-          watchFrames();
-        };
-        pc.onconnectionstatechange=()=>{
-          if(pc.connectionState==="failed"||pc.connectionState==="disconnected"){
-            if(screenEl.classList.contains("is-live"))fallbackLiveMjpeg();
-          }
-        };
-        pc.addTransceiver("video",{direction:"recvonly"});
-        pc.createOffer().then(offer=>pc.setLocalDescription(offer)).then(()=>{
-          return fetch(`/api/go2rtc/webrtc?src=cam${encodeURIComponent(CAMERA_ID)}_sub`,{
-            method:"POST",
-            headers:{"Content-Type":"text/plain"},
-            body:pc.localDescription.sdp
-          });
-        }).then(res=>{
-          if(!res.ok)throw new Error("go2rtc "+res.status);
-          return res.text();
-        }).then(answer=>{
-          // H.265 in WebRTC is only decodable on some browsers; skip the black
-          // frame when the answer carries HEVC and this browser lacks support.
-          const hevc=/a=rtpmap:\d+\s+H265\/90000/i.test(answer);
-          const caps=window.RTCRtpReceiver?.getCapabilities?.("video")?.codecs;
-          const supported=caps?caps.some(codec=>/hvc1|hev1|H265|HEVC/i.test(codec.mimeType||"")):true;
-          if(hevc&&!supported)throw new Error("HEVC WebRTC không được hỗ trợ");
-          return pc.setRemoteDescription({type:"answer",sdp:answer}).then(()=>watchFrames());
-        }).catch(()=>{
-          fallbackLiveMjpeg();
-        });
-      }else{
-        fallbackLiveMjpeg();
-      }
+      video.srcObject=null;video.hidden=true;
+      stream.src=`/cam${CAMERA_ID}?stream=sub&view=live_preview&live=${Date.now()}`;
       if(buttonText)buttonText.textContent="Xem lại";
       if(button)button.setAttribute("aria-label","Quay về xem lại");
       const iconLive=$(cut?"cutLiveButtonIcon":"liveButtonIcon");

@@ -378,7 +378,10 @@ test('live stream shows loading indicator while connecting and hides it on load'
 
   context.setScreenLive('replay', true);
   assert.equal(loading.hidden, false);
-  assert.equal(stream.hidden, true);
+  // A multipart image must be visible while frames arrive, not only when its
+  // long-lived request eventually fires load.
+  assert.equal(stream.hidden, false);
+  assert.match(stream.src, /^\/cam1\?stream=sub&view=live_preview&live=/);
 
   assert.equal(typeof stream.onload, 'function');
   stream.onload();
