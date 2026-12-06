@@ -291,6 +291,9 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     }
     @keyframes live-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .live-spinner { animation-duration: 6s; }
+    }
 
     /* Overlay elements */
     .player-badge-live {
@@ -1651,7 +1654,7 @@
       <video id="videoPlayer" playsinline preload="metadata" controlsList="nodownload noplaybackrate nofullscreen" disablePictureInPicture disableRemotePlayback></video>
       <button id="replayAudioButton" class="video-overlay-button" style="left:12px;right:auto;min-width:44px;min-height:44px" type="button" aria-label="Bật âm thanh" aria-pressed="false" hidden>🔇</button>
       <img id="liveStream" class="live-stream" src="" alt="Hình ảnh trực tiếp camera {{ cam_id }}" hidden>
-      <div id="liveLoading" class="live-loading" hidden><div class="live-spinner"></div><span class="live-loading-text">Đang tải...</span></div>
+      <div id="liveLoading" class="live-loading" role="status" aria-live="polite" hidden><div class="live-spinner" aria-hidden="true"></div><span class="live-loading-text">Đang tải...</span></div>
 
       <div class="player-badge-live" id="playerLiveBadge"><span class="pulse-dot"></span><span>Đang trực tiếp</span></div>
       <button id="fullscreenButton" class="video-overlay-button" type="button" aria-label="Toàn màn hình" title="Toàn màn hình"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
@@ -1752,7 +1755,7 @@
       <video id="cutPlayer" playsinline preload="metadata" controlsList="nodownload noplaybackrate nofullscreen" disablePictureInPicture disableRemotePlayback></video>
       <button id="cutAudioButton" class="video-overlay-button" style="left:12px;right:auto;min-width:44px;min-height:44px" type="button" aria-label="Bật âm thanh" aria-pressed="false" hidden>🔇</button>
       <img id="cutLiveStream" class="live-stream" src="" alt="Hình ảnh trực tiếp camera {{ cam_id }}" hidden>
-      <div id="cutLiveLoading" class="live-loading" hidden><div class="live-spinner"></div><span class="live-loading-text">Đang tải...</span></div>
+      <div id="cutLiveLoading" class="live-loading" role="status" aria-live="polite" hidden><div class="live-spinner" aria-hidden="true"></div><span class="live-loading-text">Đang tải...</span></div>
 
       <button id="cutFullscreenButton" class="video-overlay-button" type="button" aria-label="Toàn màn hình" title="Toàn màn hình"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
     </div>
@@ -2440,6 +2443,11 @@
   function clamp(value,min,max){return Math.min(max,Math.max(min,value));}
   function getTimelineContext(player){return player?.id==="cutPlayer"?"cut":"replay";}
   function getTimelinePlayer(context){return $(context==="cut"?"cutPlayer":"videoPlayer");}
+  function setReplayLoading(context,busy){
+    if(isScreenLive(context))return;
+    const loading=$(context==="cut"?"cutLiveLoading":"liveLoading");
+    if(loading)loading.hidden=!busy;
+  }
   function disposeHevc(player){player?._hevc?.dispose();}
   function enableHevc(player,autoplay=true,resumeAt=null){
     if(!player||player._hevc||!player.src||isScreenLive(getTimelineContext(player)))return;
@@ -2450,6 +2458,7 @@
     player.pause();player._nativeAudio=false;
     const errorBox=$(getTimelineContext(player)==="cut"?"cutError":"watchError");
     const showError=error=>{
+      if(!isCurrentPlayerRequest(player,serial)||isScreenLive(getTimelineContext(player)))return;
       const message=String(error?.message||"");
       // A clip that the WASM demuxer rejects is not H.265: play it natively.
       if(!player.dataset.nativeFallback&&/không chứa H\.265|H\.265/i.test(message)){
@@ -2459,7 +2468,10 @@
           .catch(()=>playReplayNative(player,autoplay,false));
         return;
       }
-      if(isCurrentPlayerRequest(player,serial)&&errorBox){errorBox.textContent="Không phát được video: "+message;errorBox.hidden=false;}
+      if(isCurrentPlayerRequest(player,serial)){
+        setReplayLoading(getTimelineContext(player),false);
+        if(errorBox){errorBox.textContent="Không phát được video: "+message;errorBox.hidden=false;}
+      }
     };
     import('/static/hevc-inline.mjs?v=5').then(({attachHevc})=>{
       if(!isCurrentPlayerRequest(player,serial)||player._hevc||isScreenLive(getTimelineContext(player)))return;
@@ -2510,6 +2522,7 @@
   function chooseReplayDecoder(player,autoplay=true,resumeAt=null){
     const serial=playerRequestSerials.get(player);
     if(!player||player._hevc||isScreenLive(getTimelineContext(player)))return;
+    setReplayLoading(getTimelineContext(player),true);
     const url=player.getAttribute?.('src')||player.src;
     if(!url?.startsWith('/video/')){player._hevcPending=false;return;}
     import('/static/mp4-codec.mjs?v=1').then(({probeMp4Info})=>probeMp4Info(url)).then(info=>{
@@ -2704,6 +2717,7 @@
     if(player._webrtcPc){try{player._webrtcPc.close();}catch(_){}player._webrtcPc=null;}
     player.srcObject=null;
     const requestSerial=nextPlayerRequest(player),context=getTimelineContext(player);stopPlayback(player,context);player.pause();
+    setReplayLoading(context,true);
     const range=getVideoRange(v);let requested=targetDate instanceof Date&&!Number.isNaN(targetDate.getTime())?new Date(targetDate):range?.start||null;
     if(range&&requested){if(requested<range.start)requested=new Date(range.start);if(requested>=range.end)requested=new Date(Math.max(range.start.getTime(),range.end.getTime()-1000));}
     const nvr=isNvrVideo(v);let url=getPlayUrl(v);if(nvr&&requested)url=appendQueryParam(url,"at",formatLocalSecond(requested));
@@ -2731,6 +2745,19 @@
     p.addEventListener("loadedmetadata",sync);
     p.addEventListener("durationchange",sync);
     p.addEventListener("ratechange",sync);
+    ["loadstart","waiting","seeking"].forEach(type=>p.addEventListener(type,()=>{
+      if(p.getAttribute("src"))setReplayLoading(context,true);
+    }));
+    ["loadeddata","canplay","seeked","playing"].forEach(type=>p.addEventListener(type,()=>{
+      // WASM emits canplay before decoding; wait for its first rendered frame.
+      if(!p._hevcPending&&(!p._hevc||p.dataset.hevc==="wasm"||type==="seeked"))setReplayLoading(context,false);
+    }));
+    p.addEventListener("error",()=>{
+      if(p._hevcPending||p._hevc||isScreenLive(context))return;
+      setReplayLoading(context,false);
+      const error=$(context==="cut"?"cutError":"watchError");
+      if(error){error.textContent="Không tải được video. Hãy thử chọn lại đoạn xem.";error.hidden=false;}
+    });
     if(full)full.addEventListener("click",()=>{if(document.fullscreenElement)document.exitFullscreen();else frame.requestFullscreen?.()});
     wireVideoGestures(frameId,playerId);
   }
@@ -2767,7 +2794,7 @@
     renderTimelineCoverage("filmstrip");renderTimelineCoverage("cutFilmstrip");updateRuler("ruler");updateRuler("cutRuler");
     if(visibleVideos.length){$("cutButton").disabled=false;}
     if(isScreenLive("replay")||isScreenLive("cut"))return;
-    if(!visibleVideos.length){$("watchError").textContent="Không có video cho ngày đã chọn.";$("watchError").hidden=false;currentVideo=null;$("cutButton").disabled=true;renderTimeline("replay",.75);renderTimeline("cut",.75);return;}
+    if(!visibleVideos.length){setReplayLoading("replay",false);setReplayLoading("cut",false);$("watchError").textContent="Không có video cho ngày đã chọn.";$("watchError").hidden=false;currentVideo=null;$("cutButton").disabled=true;renderTimeline("replay",.75);renderTimeline("cut",.75);return;}
     $("watchError").hidden=true;
     const now=new Date(),nowMatch=findVideoAtDate(now);
     let idx=nowMatch.video?nowMatch.index:visibleVideos.findIndex(v=>getVideoName(v)===getVideoName(currentVideo));if(idx<0)idx=visibleVideos.length-1;
@@ -2775,7 +2802,7 @@
     if(nowMatch.video)target=now;else if(range)target=new Date(Math.max(range.start.getTime(),range.end.getTime()-1000));
     const sec=range?Math.max(0,(target-range.start)/1000):0;selectVideo(visibleVideos[idx],idx,false,sec);
   }
-  function fetchVideos(){const serial=++fetchSerial;let url=`/list/cam${CAMERA_ID}?source=${encodeURIComponent(getSelectedSource())}`;if($("filterDate").value)url+=`&start=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()-86400000)))}&end=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()+86400000)))}&date=${encodeURIComponent($("filterDate").value)}`;fetch(url).then(r=>{if(!r.ok)throw new Error(`Không tải được danh sách video (${r.status}).`);return r.json()}).then(data=>{if(serial!==fetchSerial)return;allVideos=Array.isArray(data)?data:(Array.isArray(data?.videos)?data.videos:[]);updateVisibleVideos();}).catch(e=>{if(serial!==fetchSerial)return;$("watchError").textContent=e.message||"Không tải được danh sách video.";$("watchError").hidden=false;});}
+  function fetchVideos(){const serial=++fetchSerial;if(!currentVideo)setReplayLoading("replay",true);let url=`/list/cam${CAMERA_ID}?source=${encodeURIComponent(getSelectedSource())}`;if($("filterDate").value)url+=`&start=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()-86400000)))}&end=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()+86400000)))}&date=${encodeURIComponent($("filterDate").value)}`;fetch(url).then(r=>{if(!r.ok)throw new Error(`Không tải được danh sách video (${r.status}).`);return r.json()}).then(data=>{if(serial!==fetchSerial)return;allVideos=Array.isArray(data)?data:(Array.isArray(data?.videos)?data.videos:[]);updateVisibleVideos();}).catch(e=>{if(serial!==fetchSerial)return;setReplayLoading("replay",false);$("watchError").textContent=e.message||"Không tải được danh sách video.";$("watchError").hidden=false;});}
 
   function isScreenLive(screen){const screenEl=$(screen==="cut"?"cutScreen":"replayScreen");return Boolean(screenEl?.classList?.contains("is-live"));}
   function seekTimelineProgress(context,progress,autoplay=false,userInitiated=false){

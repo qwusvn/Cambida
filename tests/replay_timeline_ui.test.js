@@ -394,6 +394,39 @@ test('live stream shows loading indicator while connecting and hides it on load'
   assert.equal(stream.onload, null);
 });
 
+test('replay and cut loading follow buffering, rendered frames and errors without changing live loading', () => {
+  const { context, elements } = loadReplayScript();
+  for (const [id, screen, loadingId] of [['videoPlayer', 'replay', 'liveLoading'], ['cutPlayer', 'cut', 'cutLiveLoading']]) {
+    const player = context.document.getElementById(id), loading = context.document.getElementById(loadingId);
+    context.wirePlayer(id, null, null, null, screen === 'cut' ? 'cutPlayerFrame' : 'playerFrame', null, screen);
+    player.getAttribute = name => name === 'src' ? '/video/clip.mp4' : null;
+    player._hevcPending = false;
+    context.setReplayLoading(screen, false);
+    player.dispatch('waiting');
+    assert.equal(loading.hidden, false);
+    player.dispatch('canplay');
+    assert.equal(loading.hidden, true);
+    player.dispatch('seeking');
+    assert.equal(loading.hidden, false);
+    player._hevc = {};
+    player.dataset.hevc = 'loading';
+    player.dispatch('canplay');
+    assert.equal(loading.hidden, false, 'decoder readiness is not a rendered frame');
+    player.dataset.hevc = 'wasm';
+    player.dispatch('seeked');
+    assert.equal(loading.hidden, true);
+    player._hevc = null;
+    player.dispatch('waiting');
+    player.dispatch('error');
+    assert.equal(loading.hidden, true);
+    assert.equal(context.document.getElementById(screen === 'cut' ? 'cutError' : 'watchError').hidden, false);
+    context.setScreenLive(screen, true);
+    player.dispatch('canplay');
+    assert.equal(loading.hidden, false, 'replay events cannot dismiss live connection loading');
+    context.setScreenLive(screen, false);
+  }
+});
+
 test('seeking into gap automatically snaps to the nearest recorded segment', () => {
   const { context, elements } = loadReplayScript();
   vm.runInContext(`visibleVideos = [
