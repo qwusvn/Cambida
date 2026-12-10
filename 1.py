@@ -5067,7 +5067,7 @@ def index():
 
 
 @app.route("/replay/cam<int:cam_id>")
-def replay_cam(cam_id, saved_clip="", start_cut=False):
+def replay_cam(cam_id, saved_clip="", start_cut=False, cut_request=None):
     if not 1 <= cam_id <= len(CAMERA_LIST):
         return "Camera không tồn tại", 404
     if not is_admin() and is_camera_private(cam_id):
@@ -5092,6 +5092,7 @@ def replay_cam(cam_id, saved_clip="", start_cut=False):
         license_key=license_key,
         saved_clip=saved_clip,
         start_cut=start_cut,
+        cut_request=cut_request,
     )
 
 
@@ -5121,7 +5122,16 @@ def iphone_cut_handoff(cam_id):
     public_base = get_public_base_url()
     if not public_base or not public_base.startswith("https://") or not is_tunnel_online():
         return "Tunnel chưa sẵn sàng. Hãy thử lại sau.", 503
-    target_path = f"/cut/cam{cam_id}"
+    try:
+        start, end = parse_timeline_range(request.args.get("start"), request.args.get("end"))
+        if not 120 <= (end - start).total_seconds() <= MAX_MERGE_MINUTES * 60:
+            raise ValueError("Khoảng cắt không hợp lệ.")
+        source = request.args.get("source", "local")
+        if source not in {"local", "nvr", "all"}:
+            raise ValueError("Nguồn video không hợp lệ.")
+    except (ValueError, TypeError):
+        return "Khoảng cắt không hợp lệ.", 400
+    target_path = f"/cut/cam{cam_id}/{start.isoformat()}/{end.isoformat()}/{source}"
     return redirect(public_base + target_path + "?" + urlencode({
         "lan_ticket": _mint_lan_handoff_ticket(target_path),
     }), code=302)
@@ -5130,6 +5140,17 @@ def iphone_cut_handoff(cam_id):
 @app.route("/cut/cam<int:cam_id>")
 def cut_entry_page(cam_id):
     return replay_cam(cam_id, start_cut=True)
+
+
+@app.route("/cut/cam<int:cam_id>/<start>/<end>/<source>")
+def cut_selected_page(cam_id, start, end, source):
+    try:
+        begin, finish = parse_timeline_range(start, end)
+        if source not in {"local", "nvr", "all"} or not 120 <= (finish - begin).total_seconds() <= MAX_MERGE_MINUTES * 60:
+            raise ValueError("Invalid cut")
+    except (ValueError, TypeError):
+        return "Khoảng cắt không hợp lệ.", 400
+    return replay_cam(cam_id, start_cut=True, cut_request={"start": begin.isoformat(), "end": finish.isoformat(), "source": source})
 
 
 def _valid_saved_clip(cam_id, filename):

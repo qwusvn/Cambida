@@ -1961,6 +1961,7 @@
   const CAMERA_MODE = "{{ camera_mode }}";
   const SAVED_CLIP = {{ saved_clip|default('')|tojson }};
   const START_CUT = {{ 'true' if start_cut else 'false' }};
+  const CUT_REQUEST = {{ cut_request|default(none)|tojson }};
   const HAS_NVR = {{ 'true' if has_nvr else 'false' }};
   const CAMERA_ID = "{{ cam_id }}";
   const CAMERA_ASPECT_RATIO = "{{ camera_aspect_ratio or 'auto' }}";
@@ -2213,6 +2214,7 @@
   const gestureStates = new WeakMap();
 
   function getSelectedSource(){
+    if(CUT_REQUEST)return CUT_REQUEST.source;
     const input = document.getElementById("selectedReplaySource");
     if(input && input.value) return input.value;
     return CAMERA_MODE === "nvr" ? "nvr" : "local";
@@ -3279,11 +3281,6 @@
   }
 
   function showCut(){
-    if(isIOSDevice() && location.protocol!=="https:"){
-      if(!LICENSE_ACTIVE){showLicenseModal();return;}
-      location.assign(`/iphone-cut/cam${encodeURIComponent(CAMERA_ID)}`);
-      return;
-    }
     resetIOSSharePreparation();
     if(mergeEventSource){
       try{mergeEventSource.close();}catch(_){}
@@ -3437,6 +3434,11 @@
       $("cutError").hidden=false;
       return;
     }
+    if(isIOSDevice() && location.protocol!=="https:"){
+      const params=new URLSearchParams({start:formatLocalSecond(bounds.start),end:formatLocalSecond(bounds.end),source:getSelectedSource()});
+      location.assign(`/iphone-cut/cam${encodeURIComponent(CAMERA_ID)}?${params}`);
+      return;
+    }
     if(mergeEventSource)mergeEventSource.close();
 
     showDone("preparing");
@@ -3529,7 +3531,8 @@
 
   document.addEventListener("DOMContentLoaded",()=>{
     const today=new Date();
-    syncAllDates(fmtDateInput(today));
+    syncAllDates(CUT_REQUEST?CUT_REQUEST.start.slice(0,10):fmtDateInput(today));
+    if(CUT_REQUEST){const source=$("selectedReplaySource");if(source)source.value=CUT_REQUEST.source;}
     wireDatePicker("filterDate");wireDatePicker("cutFilterDate");wireDatePicker("liveFilterDate");
     updateRuler("ruler");updateRuler("cutRuler");
     replayTitle=$("headerTitle").textContent.trim();
@@ -3692,7 +3695,7 @@
       if(START_CUT){
         setScreenLive("replay",false);
         let attempts=0;
-        const openCutWhenListed=()=>{if(visibleVideos.length){showCut();return;}if(!$("watchError").hidden||++attempts>=200)return;setTimeout(openCutWhenListed,150);};
+        const openCutWhenListed=()=>{if(visibleVideos.length){showCut();if(CUT_REQUEST){clipStartAt=new Date(CUT_REQUEST.start);clipEndAt=new Date(CUT_REQUEST.end);updateClipVisual();const key=`cambida-cut-started:${location.pathname}`;let started=true;try{started=sessionStorage.getItem(key)==="1";if(!started)sessionStorage.setItem(key,"1");}catch(_){}if(!started)mergeVideo();}return;}if(!$("watchError").hidden||++attempts>=200)return;setTimeout(openCutWhenListed,150);};
         openCutWhenListed();
       }
     }

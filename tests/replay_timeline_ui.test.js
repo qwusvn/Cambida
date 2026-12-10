@@ -113,12 +113,23 @@ function loadReplayScript(cameraMode = 'nvr', cameraAspectRatio = 'auto') {
     .replaceAll('{{ camera_mode }}', cameraMode)
     .replaceAll("{{ saved_clip|default('')|tojson }}", '""')
     .replaceAll("{{ 'true' if start_cut else 'false' }}", 'false')
+    .replaceAll("{{ cut_request|default(none)|tojson }}", 'null')
     .replaceAll('{{ cam_id }}', '1')
     .replaceAll("{{ camera_aspect_ratio or 'auto' }}", cameraAspectRatio)
     .replaceAll('{{ max_merge_minutes|int }}', '60');
   new vm.Script(source, { filename: 'index.html' }).runInContext(context);
   return { context, elements, getTimer: () => timer };
 }
+
+test('HTTPS handoff belongs to cut-and-download, not opening the selection screen', () => {
+  const html=fs.readFileSync('index.html','utf8');
+  const show=html.slice(html.indexOf('function showCut(){'),html.indexOf('function showDone('));
+  const merge=html.slice(html.indexOf('function mergeVideo(){'),html.indexOf('document.addEventListener("DOMContentLoaded"'));
+  assert.doesNotMatch(show,/location.assign|iphone-cut/);
+  assert.match(merge,/location.assign\(`\/iphone-cut/);
+  assert.match(merge,/start:formatLocalSecond\(bounds.start\),end:formatLocalSecond\(bounds.end\),source:getSelectedSource\(\)/);
+  assert.match(html,/sessionStorage.setItem\(key,"1"\)/);
+});
 
 test('share stays locked until the native sheet settles and cancellation is not an error', async () => {
   const {context,elements}=loadReplayScript('local');
