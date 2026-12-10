@@ -1633,7 +1633,7 @@
     <button id="navBackBtn" class="nav-btn" type="button" aria-label="Quay lại" title="Quay lại">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
     </button>
-    <div class="nav-breadcrumb" id="navBreadcrumb">{{ camera_name }} · {{ site.name }}</div>
+    <div class="nav-breadcrumb" id="navBreadcrumb">{{ site.name }}</div>
     <button id="themeToggleBtn" class="nav-btn theme-toggle-btn" type="button" aria-label="Chuyển đổi giao diện" title="Giao diện: Tự động">
       <span id="themeBtnIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
     </button>
@@ -1645,7 +1645,7 @@
   <!-- Title Row for Replay & Live -->
   <div class="title-section" id="mainTitleSection">
     <h1 id="headerTitle" class="main-title">{{ camera_name }}</h1>
-    <div class="main-subtitle" id="headerSubtitle">{{ site.name }}</div>
+
   </div>
 
   <!-- Screen 1 & Screen 2: Replay & Live Screen -->
@@ -1656,7 +1656,7 @@
       <img id="liveStream" class="live-stream" src="" alt="Hình ảnh trực tiếp camera {{ cam_id }}" hidden>
       <div id="liveLoading" class="live-loading" role="status" aria-live="polite" hidden><div class="live-spinner" aria-hidden="true"></div><span class="live-loading-text">Đang tải...</span></div>
 
-      <div class="player-badge-live" id="playerLiveBadge"><span class="pulse-dot"></span><span>Đang trực tiếp</span></div>
+      <div class="player-badge-live" id="playerLiveBadge"><span class="pulse-dot"></span><span>Trực tiếp</span></div>
       <button id="fullscreenButton" class="video-overlay-button" type="button" aria-label="Toàn màn hình" title="Toàn màn hình"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
     </div>
 
@@ -1676,16 +1676,16 @@
         </div>
         {% if has_nvr %}
         <div class="source-toggle-wrap" id="sourceToggleWrap">
-          <button id="sourceToggleBtn" class="pill pill-toolbar source-toggle-pill" type="button" title="Đổi nguồn phát lại: Local (Chính) / NVR (Dự phòng)" aria-label="Nguồn phát lại">
+          <button id="sourceToggleBtn" class="pill pill-toolbar source-toggle-pill" type="button" title="Đổi nguồn phát lại" aria-label="Nguồn phát lại">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-            <span id="sourceToggleLabel">Local (Chính)</span>
+            <span id="sourceToggleLabel">Local</span>
           </button>
           <input type="hidden" id="selectedReplaySource" value="local">
         </div>
         {% endif %}
-        <button id="liveButton" class="pill live-switch-pill pill-toolbar" type="button" aria-label="Xem trực tiếp">
+        <button id="liveButton" class="pill live-switch-pill pill-toolbar" type="button" aria-label="Trực tiếp">
           <svg id="liveButtonIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.93 19.07a10 10 0 0 1 0-14.14M19.07 4.93a10 10 0 0 1 0 14.14M7.76 16.24a6 6 0 0 1 0-8.48M16.24 7.76a6 6 0 0 1 0 8.48"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
-          <span id="liveButtonText">Xem trực tiếp</span>
+          <span id="liveButtonText">Trực tiếp</span>
         </button>
       </div>
 
@@ -1699,8 +1699,8 @@
           </div>
         </div>
         <div class="timeline-control-block">
-          <div class="control-block-label">Tốc độ phát</div>
-          <div class="timeline-rate-group" role="group" aria-label="Tốc độ phát">
+          <div class="control-block-label">Tốc độ</div>
+          <div class="timeline-rate-group" role="group" aria-label="Tốc độ">
             <button class="rate-button" type="button" data-timeline-context="replay" data-rate="0.5" aria-label="Tốc độ 0.5X">0.5X</button>
             <button class="rate-button is-active" type="button" data-timeline-context="replay" data-rate="1" aria-label="Tốc độ 1X">1X</button>
             <button class="rate-button" type="button" data-timeline-context="replay" data-rate="2" aria-label="Tốc độ 2X">2X</button>
@@ -1728,12 +1728,12 @@
       </div>
     </div>
 
-    <div id="codecWarning" class="warning" hidden><span class="warning-icon">!</span><span>Video này sử dụng codec H.265/HEVC. Vui lòng tải về máy để xem bằng phần mềm phù hợp hoặc đổi camera sang H.264.</span></div>
+    <div id="codecWarning" class="warning" hidden><span class="warning-icon">!</span><span>Trình duyệt không hỗ trợ định dạng video này. Hãy tải về máy để xem.</span></div>
     <div id="watchError" class="inline-error" hidden></div>
 
     <div class="actions replay-actions">
       <button id="cutButton" class="action primary cut-primary" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m20 4-8.5 8.5M20 20l-5-5M11.5 12.5 8.5 15.5"/></svg>Cắt Video</button>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m20 4-8.5 8.5M20 20l-5-5M11.5 12.5 8.5 15.5"/></svg>Cắt video</button>
     </div>
   </section>
 
@@ -1744,7 +1744,7 @@
     <div class="cut-title-row">
       <div class="cut-title-center">
         <h1 class="main-title">Cắt video</h1>
-        <div class="main-subtitle">{{ site.name }}</div>
+
       </div>
       <button class="pill-back-replay" id="cutHeaderReplayBtn" type="button" aria-label="Quay lại">
         <span class="dot-blue"></span><span>Xem lại</span>
@@ -1768,9 +1768,9 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         <input id="cutFilterDate" class="date-input" type="date">
       </div>
-      <button id="cutLiveButton" class="pill live-switch-pill" type="button" aria-label="Xem trực tiếp">
+      <button id="cutLiveButton" class="pill live-switch-pill" type="button" aria-label="Trực tiếp">
         <svg id="cutLiveButtonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.93 19.07a10 10 0 0 1 0-14.14M19.07 4.93a10 10 0 0 1 0 14.14M7.76 16.24a6 6 0 0 1 0-8.48M16.24 7.76a6 6 0 0 1 0 8.48"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
-        <span id="cutLiveButtonText">Xem trực tiếp</span>
+        <span id="cutLiveButtonText">Trực tiếp</span>
       </button>
     </div>
 
@@ -1784,8 +1784,8 @@
           </div>
         </div>
         <div class="timeline-control-block">
-          <div class="control-block-label">Tốc độ phát</div>
-          <div class="timeline-rate-group" role="group" aria-label="Tốc độ phát">
+          <div class="control-block-label">Tốc độ</div>
+          <div class="timeline-rate-group" role="group" aria-label="Tốc độ">
             <button class="rate-button" type="button" data-timeline-context="cut" data-rate="0.5" aria-label="Tốc độ 0.5X">0.5X</button>
             <button class="rate-button is-active" type="button" data-timeline-context="cut" data-rate="1" aria-label="Tốc độ 1X">1X</button>
             <button class="rate-button" type="button" data-timeline-context="cut" data-rate="2" aria-label="Tốc độ 2X">2X</button>
@@ -1821,11 +1821,11 @@
     <!-- 3-column Selection Info Card -->
     <div class="selection-info">
       <div class="selection-col">
-        <label><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Thời gian bắt đầu</span></label>
+        <label><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Bắt đầu</span></label>
         <strong id="clipStartLabel">--:--:--</strong>
       </div>
       <div class="selection-col">
-        <label><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Thời gian kết thúc</span></label>
+        <label><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Kết thúc</span></label>
         <strong id="clipEndLabel">--:--:--</strong>
       </div>
       <div class="selection-col">
@@ -1834,7 +1834,7 @@
       </div>
     </div>
 
-    <div id="cutCodecWarning" class="warning" hidden><span class="warning-icon">!</span><span>Video này sử dụng codec H.265/HEVC. Vui lòng tải về máy để xem bằng phần mềm phù hợp hoặc đổi camera sang H.264.</span></div>
+    <div id="cutCodecWarning" class="warning" hidden><span class="warning-icon">!</span><span>Trình duyệt không hỗ trợ định dạng video này. Hãy tải về máy để xem.</span></div>
     <div id="cutError" class="inline-error" hidden></div>
     <div id="mergeProgress" class="progress-box" hidden><div class="merge-track"><div id="mergeProgressFill" class="merge-fill"></div></div><p id="mergeProgressLabel" class="merge-label">Đang xử lý...</p></div>
 
@@ -1856,8 +1856,8 @@
       <!-- Success Icon -->
       <div id="doneSuccessIcon" class="done-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
 
-      <h2 id="doneTitle">Đã cắt video thành công</h2>
-      <p id="doneSubtitle">Xem trước video clip hoặc lưu về máy bên dưới.</p>
+      <h2 id="doneTitle">Đã cắt xong</h2>
+
 
       <!-- Error box on done screen -->
       <div id="doneError" class="alert alert-error" style="display:none;margin-bottom:16px;"></div>
@@ -1881,7 +1881,7 @@
         <!-- Nút tải file về máy (cho Máy tính hoặc Android) -->
         <a id="mergedDownloadBtn" class="action done-btn-download" href="#" aria-disabled="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Tải về máy</span>
+          <span>Tải về</span>
         </a>
 
         <!-- Nút quay về -->
@@ -1893,14 +1893,14 @@
 
       <!-- Hộp hướng dẫn dành cho iPhone -->
       <div id="iosSaveGuide" class="ios-guide-box">
-        <div class="ios-guide-header">
+        <div class="ios-guide-header" style="display:none">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
           <strong>Cách lưu vào Thư viện Ảnh (iPhone):</strong>
         </div>
         <div class="ios-guide-steps">
           <div class="ios-guide-step">
-            <span class="guide-badge">Ưu tiên</span>
-            <span>Bấm nút <strong>"Lưu và chia sẻ"</strong> &rarr; Chọn <strong>"Lưu video"</strong> trong bảng Chia sẻ của iOS để lưu vào Thư viện Ảnh.</span>
+
+            <span>Bấm <strong>Lưu và chia sẻ</strong> &rarr; chọn <strong>Lưu video</strong> để lưu vào Ảnh.</span>
           </div>
         </div>
       </div>
@@ -1917,8 +1917,8 @@
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </div>
-      <h3 class="license-modal-title" id="licenseModalTitle">Mã kích hoạt: {{ license_key }}</h3>
-      <p class="license-modal-desc">Chức năng xem lại và cắt video chưa được kích hoạt cho ổ đĩa này.</p>
+      <h3 class="license-modal-title" id="licenseModalTitle">Chưa kích hoạt</h3>
+      <p class="license-modal-desc">Tính năng xem lại và cắt video chưa được kích hoạt.</p>
       
       <div class="license-key-box">
         <span class="license-key-label">MÃ KÍCH HOẠT</span>
@@ -1935,7 +1935,7 @@
         </button>
         <button id="closeLicenseModalBtn" class="license-btn-close" type="button">Đóng</button>
       </div>
-      <p class="license-modal-hint">Thêm mã kích hoạt này vào tin nhắn ghim Telegram để mở khóa.</p>
+      <p class="license-modal-hint">Thêm mã vào tin nhắn ghim Telegram để mở khóa.</p>
     </div>
   </div>
 </main>
@@ -2019,17 +2019,17 @@
 
     if (pref === "light") {
       icon.innerHTML = THEME_ICONS.sun;
-      btn.title = "Giao diện: Sáng (Bấm để chuyển sang Tối)";
-      btn.setAttribute("aria-label", "Giao diện: Sáng (Bấm để chuyển sang Tối)");
+      btn.title = "Giao diện: Sáng";
+      btn.setAttribute("aria-label", "Giao diện: Sáng");
     } else if (pref === "dark") {
       icon.innerHTML = THEME_ICONS.moon;
-      btn.title = "Giao diện: Tối (Bấm để chuyển sang Tự động)";
-      btn.setAttribute("aria-label", "Giao diện: Tối (Bấm để chuyển sang Tự động)");
+      btn.title = "Giao diện: Tối";
+      btn.setAttribute("aria-label", "Giao diện: Tối");
     } else {
       icon.innerHTML = THEME_ICONS.clock;
-      const currentHint = effectiveTheme === "light" ? "Đang kích hoạt: Sáng" : "Đang kích hoạt: Tối";
-      btn.title = `Giao diện: Tự động (06:00-18:00 Sáng, 18:00-06:00 Tối · ${currentHint}) (Bấm để chuyển sang Sáng)`;
-      btn.setAttribute("aria-label", `Giao diện: Tự động (${currentHint})`);
+
+      btn.title = "Giao diện: Tự động";
+      btn.setAttribute("aria-label", "Giao diện: Tự động");
     }
   }
 
@@ -2097,7 +2097,7 @@
       btn.classList.add("is-processing");
     }
     if(fill) fill.style.width = `${p}%`;
-    if(txt) txt.textContent = `Đang chuẩn bị video... ${p}%`;
+    if(txt) txt.textContent = `Đang chuẩn bị... ${p}%`;
   }
 
   function setShareButtonReady(){
@@ -2133,7 +2133,7 @@
     setShareButtonProgress(50);
     try{
       const resp = await fetch(lastMergedInlineUrl, controller ? {signal:controller.signal} : undefined);
-      if(!resp.ok) throw new Error("Không tải được video để chia sẻ.");
+      if(!resp.ok) throw new Error("Không tải được video.");
 
       const contentLength = Number(resp.headers.get("content-length")) || 0;
       let blob;
@@ -2160,7 +2160,7 @@
 
       if(token !== iosSharePrepareToken) return false;
       const file = new File([blob], lastMergedFilename, {type:blob.type || "video/mp4", lastModified:Date.now()});
-      if(!navigator.canShare({files:[file]})) throw new Error("Trình duyệt không hỗ trợ chia sẻ file video.");
+      if(!navigator.canShare({files:[file]})) throw new Error("Trình duyệt không hỗ trợ chia sẻ video.");
       iosShareFile = file;
       iosShareController = null;
 
@@ -2756,7 +2756,7 @@
       if(p._hevcPending||p._hevc||isScreenLive(context))return;
       setReplayLoading(context,false);
       const error=$(context==="cut"?"cutError":"watchError");
-      if(error){error.textContent="Không tải được video. Hãy thử chọn lại đoạn xem.";error.hidden=false;}
+      if(error){error.textContent="Không tải được video.";error.hidden=false;}
     });
     if(full)full.addEventListener("click",()=>{if(document.fullscreenElement)document.exitFullscreen();else frame.requestFullscreen?.()});
     wireVideoGestures(frameId,playerId);
@@ -2794,7 +2794,7 @@
     renderTimelineCoverage("filmstrip");renderTimelineCoverage("cutFilmstrip");updateRuler("ruler");updateRuler("cutRuler");
     if(visibleVideos.length){$("cutButton").disabled=false;}
     if(isScreenLive("replay")||isScreenLive("cut"))return;
-    if(!visibleVideos.length){setReplayLoading("replay",false);setReplayLoading("cut",false);$("watchError").textContent="Không có video cho ngày đã chọn.";$("watchError").hidden=false;currentVideo=null;$("cutButton").disabled=true;renderTimeline("replay",.75);renderTimeline("cut",.75);return;}
+    if(!visibleVideos.length){setReplayLoading("replay",false);setReplayLoading("cut",false);$("watchError").textContent="Không có video ngày này.";$("watchError").hidden=false;currentVideo=null;$("cutButton").disabled=true;renderTimeline("replay",.75);renderTimeline("cut",.75);return;}
     $("watchError").hidden=true;
     const now=new Date(),nowMatch=findVideoAtDate(now);
     let idx=nowMatch.video?nowMatch.index:visibleVideos.findIndex(v=>getVideoName(v)===getVideoName(currentVideo));if(idx<0)idx=visibleVideos.length-1;
@@ -2802,7 +2802,7 @@
     if(nowMatch.video)target=now;else if(range)target=new Date(Math.max(range.start.getTime(),range.end.getTime()-1000));
     const sec=range?Math.max(0,(target-range.start)/1000):0;selectVideo(visibleVideos[idx],idx,false,sec);
   }
-  function fetchVideos(){const serial=++fetchSerial;if(!currentVideo)setReplayLoading("replay",true);let url=`/list/cam${CAMERA_ID}?source=${encodeURIComponent(getSelectedSource())}`;if($("filterDate").value)url+=`&start=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()-86400000)))}&end=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()+86400000)))}&date=${encodeURIComponent($("filterDate").value)}`;fetch(url).then(r=>{if(!r.ok)throw new Error(`Không tải được danh sách video (${r.status}).`);return r.json()}).then(data=>{if(serial!==fetchSerial)return;allVideos=Array.isArray(data)?data:(Array.isArray(data?.videos)?data.videos:[]);updateVisibleVideos();}).catch(e=>{if(serial!==fetchSerial)return;setReplayLoading("replay",false);$("watchError").textContent=e.message||"Không tải được danh sách video.";$("watchError").hidden=false;});}
+  function fetchVideos(){const serial=++fetchSerial;if(!currentVideo)setReplayLoading("replay",true);let url=`/list/cam${CAMERA_ID}?source=${encodeURIComponent(getSelectedSource())}`;if($("filterDate").value)url+=`&start=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()-86400000)))}&end=${encodeURIComponent(formatLocalSecond(new Date(new Date($("filterDate").value+'T00:00:00').getTime()+86400000)))}&date=${encodeURIComponent($("filterDate").value)}`;fetch(url).then(r=>{if(!r.ok)throw new Error(`Không tải được video (${r.status}).`);return r.json()}).then(data=>{if(serial!==fetchSerial)return;allVideos=Array.isArray(data)?data:(Array.isArray(data?.videos)?data.videos:[]);updateVisibleVideos();}).catch(e=>{if(serial!==fetchSerial)return;setReplayLoading("replay",false);$("watchError").textContent=e.message||"Không tải được video.";$("watchError").hidden=false;});}
 
   function isScreenLive(screen){const screenEl=$(screen==="cut"?"cutScreen":"replayScreen");return Boolean(screenEl?.classList?.contains("is-live"));}
   function seekTimelineProgress(context,progress,autoplay=false,userInitiated=false){
@@ -2836,7 +2836,7 @@
     renderTimeline(context,resolved);
     const tsEl=$(context==="cut"?"cutPlayerTimestamp":"playerTimestamp");
     if(tsEl&&targetDate)tsEl.textContent=fmtFullDateTime(targetDate);
-    if(!match.video){player?.pause();if(context==="replay"){$("cutButton").disabled=true;$("watchError").textContent=`Không có bản ghi tại ${fmtTime(targetDate)}.`;$("watchError").hidden=false;}return;}
+    if(!match.video){player?.pause();if(context==="replay"){$("cutButton").disabled=true;$("watchError").textContent=`Không có video lúc ${fmtTime(targetDate)}.`;$("watchError").hidden=false;}return;}
     if(context==="replay"){$("cutButton").disabled=false;$("watchError").hidden=true;}
     const range=getVideoRange(match.video),sec=range?Math.max(0,(targetDate-range.start)/1000):0,same=currentVideo&&getVideoName(currentVideo)===getVideoName(match.video);
     if(!same||!player.src){
@@ -3192,7 +3192,7 @@
         if(loading)loading.hidden=true;
         stream.hidden=true;
         const error=$(cut?"cutError":"watchError");
-        if(error){error.textContent="Không thể mở hình ảnh trực tiếp từ camera.";error.hidden=false;}
+        if(error){error.textContent="Không mở được camera.";error.hidden=false;}
       };
       video.srcObject=null;video.hidden=true;
       stream.src=`/cam${CAMERA_ID}?stream=sub&view=live_preview&live=${Date.now()}`;
@@ -3210,8 +3210,8 @@
       if(frame)frame.style.aspectRatio="";
       if(loading)loading.hidden=true;
       stream.onload=null;stream.onerror=null;stream.removeAttribute("src");stream.hidden=true;
-      if(buttonText)buttonText.textContent="Xem trực tiếp";
-      if(button)button.setAttribute("aria-label","Xem trực tiếp");
+      if(buttonText)buttonText.textContent="Trực tiếp";
+      if(button)button.setAttribute("aria-label","Trực tiếp");
       const iconReplay=$(cut?"cutLiveButtonIcon":"liveButtonIcon");
       if(iconReplay)iconReplay.innerHTML='<path d="M4.93 19.07a10 10 0 0 1 0-14.14M19.07 4.93a10 10 0 0 1 0 14.14M7.76 16.24a6 6 0 0 1 0-8.48M16.24 7.76a6 6 0 0 1 0 8.48"/><circle cx="12" cy="12" r="2" fill="currentColor"/>';
       if(currentVideo)syncPlayerUi(video,screen,$(cut?"cutPlayerTime":"playerTime"));
@@ -3354,7 +3354,7 @@
 
     if(state==="error"){
       if(errBox){
-        errBox.textContent=errorMsg||"Đã xảy ra lỗi không xác định.";
+        errBox.textContent=errorMsg||"Có lỗi xảy ra.";
         errBox.style.display="block";
       }
       if(shareBtn) shareBtn.style.display="none";
@@ -3411,12 +3411,12 @@
     const bounds=getMergeBounds();
     if(!bounds)return;
     if(bounds.duration < MIN_MERGE_SECONDS){
-      $("cutError").textContent="Đoạn cắt phải dài ít nhất 2 phút.";
+      $("cutError").textContent="Chọn tối thiểu 2 phút.";
       $("cutError").hidden=false;
       return;
     }
     if(bounds.duration>MAX_MERGE_SECONDS){
-      $("cutError").textContent=`Đoạn cắt không được dài hơn ${MAX_MERGE_MINUTES} phút.`;
+      $("cutError").textContent=`Chọn tối đa ${MAX_MERGE_MINUTES} phút.`;
       $("cutError").hidden=false;
       return;
     }
@@ -3431,7 +3431,7 @@
       const dlBtn=$("mergedDownloadBtn");
       if(dlBtn){
         const txt=dlBtn.querySelector("span");
-        if(txt) txt.textContent="Đang chuẩn bị video... 0%";
+        if(txt) txt.textContent="Đang chuẩn bị... 0%";
       }
     }
 
@@ -3471,7 +3471,7 @@
             dlBtn.style.display="inline-flex";
             setAnchor(dlBtn, lastMergedDownloadUrl, file);
             const txt=dlBtn.querySelector("span");
-            if(txt) txt.textContent="Tải về máy";
+            if(txt) txt.textContent="Tải về";
           }
         }
 
@@ -3496,7 +3496,7 @@
           const dlBtn=$("mergedDownloadBtn");
           if(dlBtn){
             const txt=dlBtn.querySelector("span");
-            if(txt) txt.textContent=`Đang cắt video... ${p}%`;
+            if(txt) txt.textContent=`Đang cắt... ${p}%`;
           }
         }
       }
@@ -3504,7 +3504,7 @@
     mergeEventSource.onerror=()=>{
       mergeEventSource?.close();
       mergeEventSource=null;
-      showDone("error", "Mất kết nối khi cắt video. Hãy kiểm tra lại kết quả hoặc thử lại.");
+      showDone("error", "Mất kết nối khi cắt video.");
     };
   }
 
@@ -3539,9 +3539,9 @@
       const btn = $("iosSaveShareBtn"), txt = $("iosSaveShareText");
       try {
         if(navigator.userActivation && !navigator.userActivation.isActive){
-          throw new Error("Safari không còn user activation cho thao tác chia sẻ.");
+          throw new Error("Hãy bấm lại để chia sẻ.");
         }
-        if(txt) txt.textContent = "Đang mở bảng Chia sẻ...";
+        if(txt) txt.textContent = "Đang mở...";
         if(btn) btn.disabled = true;
         const shareResult = navigator.share({files:[iosShareFile]});
         if(btn) btn.disabled = false;
@@ -3551,7 +3551,7 @@
             if(err && err.name === "AbortError") return;
             console.warn("Không mở được iOS Share Sheet:", err);
             if(txt){
-              txt.textContent = "Không mở được Chia sẻ";
+              txt.textContent = "Không mở được";
               setTimeout(()=>{ if(txt) txt.textContent = "Lưu và chia sẻ"; }, 2200);
             }
           });
@@ -3559,7 +3559,7 @@
       } catch (err) {
         console.warn("Lưu video qua iOS Share thất bại:", err);
         if(btn) btn.disabled = false;
-        if(txt) txt.textContent = "Không mở được Chia sẻ";
+        if(txt) txt.textContent = "Không mở được";
         setTimeout(()=>{ if(txt) txt.textContent = "Lưu và chia sẻ"; }, 2200);
       }
     });
@@ -3616,11 +3616,11 @@
       sourceToggleBtn.addEventListener("click", () => {
         if (selectedReplaySource.value === "local") {
           selectedReplaySource.value = "nvr";
-          if (sourceToggleLabel) sourceToggleLabel.textContent = "NVR (Dự phòng)";
+          if (sourceToggleLabel) sourceToggleLabel.textContent = "NVR";
           sourceToggleBtn.classList.add("is-nvr");
         } else {
           selectedReplaySource.value = "local";
-          if (sourceToggleLabel) sourceToggleLabel.textContent = "Local (Chính)";
+          if (sourceToggleLabel) sourceToggleLabel.textContent = "Local";
           sourceToggleBtn.classList.remove("is-nvr");
         }
         fetchVideos();
@@ -3647,7 +3647,7 @@
     });
 
     $("videoPlayer").addEventListener("ended",()=>{const n=currentVideoIndex+1;if(visibleVideos[n])selectVideo(visibleVideos[n],n,true);});
-    $("videoPlayer").addEventListener("error",()=>{$("watchError").textContent="Không thể phát video này trên trình duyệt.";$("watchError").hidden=false;});
+    $("videoPlayer").addEventListener("error",()=>{$("watchError").textContent="Không phát được video này.";$("watchError").hidden=false;});
 
     window.addEventListener("resize",()=>{renderTimeline("replay");renderTimeline("cut");if(currentVideo)updateClipVisual();});
 

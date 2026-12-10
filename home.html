@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{{ site.name }} · Xem Lại Camera Bàn Bida</title>
+  <title>{{ site.name }}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     :root {
@@ -668,7 +668,7 @@
         </div>
         <div>
           <h1 class="brand-name">{{ site.name or 'CLB BIDA' }}</h1>
-          <p class="tagline">{{ site.tagline or 'Hệ thống Xem Lại & Phát Highlight Pha Bóng' }}</p>
+          {% if site.tagline %}<p class="tagline">{{ site.tagline }}</p>{% endif %}
         </div>
       </div>
       
@@ -679,15 +679,15 @@
             <polygon points="10 7 15 10 10 13 10 7" fill="currentColor" />
             <path d="M8 21h8M12 17v4" />
           </svg>
-          <span>Xem trực tiếp</span>
+          <span>Trực tiếp</span>
         </a>
-        <button type="button" id="btnToggleMode" class="nav-pill-btn btn-mode-toggle" title="Bật/tắt quyền xem riêng tư cho từng bàn">
+        <button type="button" id="btnToggleMode" class="nav-pill-btn btn-mode-toggle" title="Ẩn/hiện bàn cho khách">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
           </svg>
-          <span>Bật/tắt</span>
+          <span>Ẩn/hiện bàn</span>
         </button>
-        <button type="button" id="btnToggleTheme" class="nav-pill-btn btn-theme-toggle" title="Chuyển đổi giao diện: Sáng / Tối / Tự động">
+        <button type="button" id="btnToggleTheme" class="nav-pill-btn btn-theme-toggle" title="Đổi giao diện">
           <span id="themeBtnIcon" class="d-inline-flex align-items-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
@@ -715,41 +715,15 @@
     <!-- Banner hiển thị khi đang trong chế độ chỉnh (Edit Mode) -->
     <div id="editModeBanner" class="alert alert-warning py-2.5 px-3 mb-4 d-none align-items-center justify-content-between flex-wrap gap-2 rounded-3 shadow-sm" style="background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.35); color: #fef08a;">
       <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-warning text-dark fw-bold">CHẾ ĐỘ CHỈNH BÀN</span>
-        <span class="small">Chạm/nhấn vào từng bàn để chuyển đổi: <strong>Đỏ</strong> (Bật - khách xem được) / <strong>Xám mờ</strong> (Tắt - ẩn khách).</span>
+        <span class="badge bg-warning text-dark fw-bold">Chỉnh bàn</span>
+        <span class="small">Chạm bàn để bật hoặc ẩn khỏi khách.</span>
       </div>
       <div class="d-flex gap-2 align-items-center">
         <button type="button" id="btnRefreshTables" class="btn btn-outline-warning btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1.5">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
           <span>Tải lại</span>
         </button>
-        <button type="button" id="btnExitEditMode" class="btn btn-secondary btn-sm py-1 px-2.5">Thoát chỉnh</button>
-      </div>
-    </div>
-
-    <!-- Player 3-Step Guide Banner -->
-    <div class="guide-banner">
-      <div class="guide-step">
-        <span class="guide-num">1</span>
-        <span>Chọn bàn bida của bạn</span>
-      </div>
-      <div class="text-secondary d-none d-md-flex align-items-center">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-      </div>
-      <div class="guide-step">
-        <span class="guide-num">2</span>
-        <span>Tua lại pha đánh đẹp (15s - 60s)</span>
-      </div>
-      <div class="text-secondary d-none d-md-flex align-items-center">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-      </div>
-      <div class="guide-step">
-        <span class="guide-num">3</span>
-        <span>Quét mã QR tải clip về điện thoại</span>
+        <button type="button" id="btnExitEditMode" class="btn btn-secondary btn-sm py-1 px-2.5">Xong</button>
       </div>
     </div>
 
@@ -761,7 +735,7 @@
           
           <!-- Top Bar: Table Number Badge & Live Indicator -->
           <div class="table-top-bar">
-            <span class="table-num-badge">BÀN {{ "%02d" % camera.id if camera.id is number else camera.id }}</span>
+            <span class="table-num-badge">#{{ "%02d" % camera.id if camera.id is number else camera.id }}</span>
             <span class="table-live-dot">LIVE</span>
           </div>
 
@@ -789,12 +763,6 @@
           <!-- Bottom Bar: Table Name & Action Hint -->
           <div class="table-info-wrap">
             <div class="table-display-name">{{ camera.name }}</div>
-            <div class="table-action-hint">
-              <span>Xem lại góc quay</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </div>
             <div class="status-indicator d-none">
               <span class="badge status-pill">--</span>
             </div>
@@ -817,7 +785,7 @@
             <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
-          <span>Đăng nhập Quản trị</span>
+          <span>Đăng nhập</span>
         </h5>
         <button type="button" class="btn-close btn-close-white" id="btnCloseLoginModal" aria-label="Close"></button>
       </div>
@@ -826,7 +794,7 @@
 
       <form id="adminLoginForm">
         <div class="mb-3">
-          <label for="adminUsername" class="form-label small fw-semibold">Tên đăng nhập</label>
+          <label for="adminUsername" class="form-label small fw-semibold">Tài khoản</label>
           <input type="text" class="form-control form-control-custom" id="adminUsername" name="username" required autocomplete="username" placeholder="admin">
         </div>
         <div class="mb-3">
@@ -834,15 +802,14 @@
           <input type="password" class="form-control form-control-custom" id="adminPassword" name="password" required autocomplete="current-password" placeholder="••••••••">
         </div>
         <div class="d-grid mt-4">
-          <button type="submit" id="btnLoginSubmit" class="btn btn-submit-login">Đăng nhập & Bật chỉnh sửa</button>
+          <button type="submit" id="btnLoginSubmit" class="btn btn-submit-login">Đăng nhập</button>
         </div>
       </form>
 
       <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-center">
-        <p class="text-secondary small mb-2">Hoặc đăng nhập trực tiếp qua trang quản trị:</p>
         <div class="d-flex justify-content-center gap-2 flex-wrap">
-          <button type="button" id="btnPopupLogin" class="btn btn-sm btn-outline-info">Mở cửa sổ /admin/login</button>
-          <button type="button" id="btnCheckSessionAgain" class="btn btn-sm btn-outline-secondary">Kiểm tra lại phiên</button>
+          <button type="button" id="btnPopupLogin" class="btn btn-sm btn-outline-info">Trang đăng nhập</button>
+          <button type="button" id="btnCheckSessionAgain" class="btn btn-sm btn-outline-secondary">Kiểm tra lại</button>
         </div>
       </div>
     </div>
@@ -986,10 +953,10 @@
         const state = getTableState(tableId);
         if (state === true) {
           btn.classList.add('table-enabled');
-          badge.textContent = 'BẬT (Khách xem)';
+          badge.textContent = 'Đang bật';
         } else {
           btn.classList.add('table-disabled');
-          badge.textContent = 'TẮT (Ẩn khách)';
+          badge.textContent = 'Đang tắt';
         }
       });
     }
@@ -998,7 +965,7 @@
       isEditMode = true;
       document.body.classList.add('edit-mode');
       btnToggleMode.classList.add('active');
-      btnToggleMode.innerHTML = `${SVG_ICONS.sliders} <span>Thoát chỉnh</span>`;
+      btnToggleMode.innerHTML = `${SVG_ICONS.sliders} <span>Xong</span>`;
       if (editModeBanner) editModeBanner.classList.remove('d-none');
 
       tableStates = parseTablesData(data);
@@ -1009,7 +976,7 @@
       isEditMode = false;
       document.body.classList.remove('edit-mode');
       btnToggleMode.classList.remove('active');
-      btnToggleMode.innerHTML = `${SVG_ICONS.sliders} <span>Bật/tắt</span>`;
+      btnToggleMode.innerHTML = `${SVG_ICONS.sliders} <span>Ẩn/hiện bàn</span>`;
       if (editModeBanner) editModeBanner.classList.add('d-none');
 
       document.querySelectorAll('.cam-btn').forEach(btn => {
@@ -1034,7 +1001,7 @@
         if (!res.ok) {
           const errMsg = `HTTP ${res.status} ${res.statusText || ''}`;
           if (showError) {
-            showGlobalAlert(`Lỗi kết nối /api/admin/tables: ${errMsg}. Kiểm tra backend đang sửa.`, 'danger');
+            showGlobalAlert('Không tải được danh sách bàn.', 'danger');
           }
           return { error: errMsg };
         }
@@ -1043,7 +1010,7 @@
         return { authenticated: true, data };
       } catch (err) {
         if (showError) {
-          showGlobalAlert(`Không thể gọi /api/admin/tables: ${err.message}`, 'danger');
+          showGlobalAlert('Mất kết nối máy chủ.', 'danger');
         }
         return { error: err.message };
       }
@@ -1058,7 +1025,7 @@
 
       btnToggleMode.disabled = true;
       const originalText = btnToggleMode.innerHTML;
-      btnToggleMode.innerHTML = `${SVG_ICONS.spinner} <span>Đang kiểm tra...</span>`;
+      btnToggleMode.innerHTML = `${SVG_ICONS.spinner} <span>Đang tải...</span>`;
 
       const result = await checkSessionAndFetchTables(true);
 
@@ -1108,9 +1075,9 @@
         if (res.status === 401 || res.status === 403) {
           cardEl.classList.remove('table-loading');
           if (badge) badge.textContent = prevBadgeText;
-          showGlobalAlert('Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.', 'warning');
+          showGlobalAlert('Phiên đăng nhập đã hết hạn.', 'warning');
           exitEditMode();
-          showLoginModal('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+          showLoginModal('Phiên đăng nhập đã hết hạn.');
           return;
         }
 
@@ -1118,14 +1085,7 @@
           cardEl.classList.remove('table-loading');
           if (badge) badge.textContent = prevBadgeText;
 
-          let detail = `HTTP ${res.status} ${res.statusText || ''}`;
-          try {
-            const errJson = await res.json();
-            if (errJson && errJson.error) detail = errJson.error;
-            else if (errJson && errJson.message) detail = errJson.message;
-          } catch (_) {}
-
-          showGlobalAlert(`Lỗi gọi API /api/admin/tables/${tableId}/privacy (${detail}). Trạng thái bàn không đổi!`, 'danger');
+          showGlobalAlert('Không lưu được trạng thái bàn.', 'danger');
           return;
         }
 
@@ -1148,7 +1108,7 @@
       } catch (err) {
         cardEl.classList.remove('table-loading');
         if (badge) badge.textContent = prevBadgeText;
-        showGlobalAlert(`Lỗi mạng khi cập nhật bàn ${tableId}: ${err.message}`, 'danger');
+        showGlobalAlert('Lỗi kết nối, thử lại sau.', 'danger');
       }
     }
 
@@ -1184,7 +1144,7 @@
         }
 
         if (res.status === 401 || res.status === 403) {
-          let msg = `Sai tên đăng nhập hoặc mật khẩu (HTTP ${res.status})`;
+          let msg = 'Sai tài khoản hoặc mật khẩu.';
           try {
             const errData = await res.json();
             if (errData && errData.error) msg = errData.error;
@@ -1213,19 +1173,19 @@
             return;
           }
 
-          loginAlert.textContent = `API /api/admin/session trả về 404 và POST /admin/login chưa xác thực thành công. Bạn vui lòng bấm nút "Mở cửa sổ /admin/login" bên dưới để đăng nhập trực tiếp.`;
+          loginAlert.textContent = 'Không thể đăng nhập tại đây. Hãy bấm "Trang đăng nhập".';
           loginAlert.classList.remove('d-none');
           return;
         }
 
-        loginAlert.textContent = `Lỗi máy chủ (${res.status} ${res.statusText || ''})`;
+        loginAlert.textContent = `Lỗi máy chủ (${res.status}).`;
         loginAlert.classList.remove('d-none');
       } catch (err) {
         loginAlert.textContent = `Lỗi kết nối: ${err.message}`;
         loginAlert.classList.remove('d-none');
       } finally {
         btnLoginSubmit.disabled = false;
-        btnLoginSubmit.innerHTML = 'Đăng nhập & Bật chỉnh sửa';
+        btnLoginSubmit.innerHTML = 'Đăng nhập';
       }
     }
 
@@ -1282,12 +1242,12 @@
       btnCheckSessionAgain.innerHTML = `${SVG_ICONS.spinner} <span>Đang kiểm tra...</span>`;
       const check = await checkSessionAndFetchTables(false);
       btnCheckSessionAgain.disabled = false;
-      btnCheckSessionAgain.innerHTML = 'Kiểm tra lại phiên';
+      btnCheckSessionAgain.innerHTML = 'Kiểm tra lại';
       if (check.authenticated) {
         hideLoginModal();
         enterEditMode(check.data);
       } else {
-        loginAlert.textContent = 'Chưa phát hiện phiên đăng nhập quản trị thành công.';
+        loginAlert.textContent = 'Chưa đăng nhập.';
         loginAlert.classList.remove('d-none');
       }
     });
@@ -1358,16 +1318,15 @@
         if (pref === 'light') {
           themeBtnIcon.innerHTML = SVG_ICONS.sun;
           themeBtnText.textContent = 'Sáng';
-          btnToggleTheme.title = 'Giao diện: Sáng (Bấm để chuyển sang Tối)';
+          btnToggleTheme.title = 'Giao diện: Sáng';
         } else if (pref === 'dark') {
           themeBtnIcon.innerHTML = SVG_ICONS.moon;
           themeBtnText.textContent = 'Tối';
-          btnToggleTheme.title = 'Giao diện: Tối (Bấm để chuyển sang Tự động)';
+          btnToggleTheme.title = 'Giao diện: Tối';
         } else {
           themeBtnIcon.innerHTML = SVG_ICONS.clock;
           themeBtnText.textContent = 'Tự động';
-          const currentDayNightHint = effectiveTheme === 'light' ? 'Đang kích hoạt: Sáng' : 'Đang kích hoạt: Tối';
-          btnToggleTheme.title = `Giao diện: Tự động (06:00-18:00 Sáng, 18:00-06:00 Tối · ${currentDayNightHint}) (Bấm để chuyển sang Sáng)`;
+          btnToggleTheme.title = 'Giao diện: Tự động';
         }
       }
     }

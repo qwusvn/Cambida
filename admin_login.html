@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Đăng nhập quản trị · {{ site.name or 'CLB Bida' }}</title>
+  <title>Đăng nhập · {{ site.name or 'Cambida' }}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <script>
     // Anti-FOUC Theme Init Script
@@ -245,7 +245,7 @@
 
   <!-- Floating Theme Switcher Button -->
   <div class="theme-switch-wrap">
-    <button type="button" id="btnToggleTheme" class="theme-toggle-btn" title="Chuyển chế độ giao diện: Sáng / Tối / Tự động theo giờ">
+    <button type="button" id="btnToggleTheme" class="theme-toggle-btn" title="Đổi giao diện">
       <span id="themeBtnIcon" aria-hidden="true">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       </span>
@@ -266,9 +266,9 @@
         <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
       </svg>
-      <span>Quản trị Hệ thống</span>
+      <span>Quản trị</span>
     </h1>
-    <p class="login-subtitle">{{ site.name or 'CLB Bida' }} · Đăng nhập để cấu hình</p>
+    <p class="login-subtitle">{{ site.name or 'Cambida' }}</p>
 
     {% if error %}
     <div class="alert alert-danger py-2.5 px-3 mb-4 d-flex align-items-center justify-content-center gap-2 small rounded-3" role="alert">
@@ -277,14 +277,14 @@
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
-      <div><strong>Lỗi:</strong> {{ error }}</div>
+      <div>{{ error }}</div>
     </div>
     {% endif %}
 
     <form method="post" action="/admin/login">
       <div class="mb-3">
-        <label class="form-label" for="username">Tên đăng nhập</label>
-        <input class="form-control form-control-custom" id="username" name="username" autocomplete="username" required autofocus placeholder="Nhập tên đăng nhập">
+        <label class="form-label" for="username">Tài khoản</label>
+        <input class="form-control form-control-custom" id="username" name="username" autocomplete="username" required autofocus>
       </div>
 
       <div class="mb-4">
@@ -294,7 +294,7 @@
         <input class="form-control form-control-custom mt-1" id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
       </div>
 
-      <button class="btn btn-submit-pro" type="submit">Đăng nhập Quản trị</button>
+      <button class="btn btn-submit-pro" type="submit">Đăng nhập</button>
     </form>
 
     <div class="login-footer">
@@ -303,7 +303,7 @@
           <path d="m12 19-7-7 7-7"/>
           <path d="M19 12H5"/>
         </svg>
-        <span>Quay lại trang xem camera</span>
+        <span>Về trang chủ</span>
       </a>
     </div>
   </main>

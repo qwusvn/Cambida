@@ -97,13 +97,13 @@ test('admin camera renderer isolates NetSDK, RTSP, and zero-camera states', () =
   context.setForm({ cameras: [stale], tables: [] });
   const netsdkMarkup = elements.get('cameraList').innerHTML;
   assert.match(netsdkMarkup, /Cổng SDK/);
-  assert.doesNotMatch(netsdkMarkup, /Preset RTSP camera|Chỉnh luồng RTSP camera nâng cao|cam-record-path/);
-  assert.doesNotMatch(netsdkMarkup, /Cấu hình đầu ghi nâng cao|cam-nvr-timezone|cam-nvr-connect-timeout|cam-nvr-https/);
+  assert.doesNotMatch(netsdkMarkup, /Preset RTSP|Nâng cao RTSP|cam-record-path/);
+  assert.doesNotMatch(netsdkMarkup, /Nâng cao NVR|cam-nvr-timezone|cam-nvr-connect-timeout|cam-nvr-https/);
 
   context.setForm({ cameras: [{ ...stale, local_transport: 'rtsp' }], tables: [] });
   const rtspMarkup = elements.get('cameraList').innerHTML;
-  assert.match(rtspMarkup, /Preset RTSP camera/);
-  assert.match(rtspMarkup, /Chỉnh luồng RTSP camera nâng cao/);
+  assert.match(rtspMarkup, /Preset RTSP/);
+  assert.match(rtspMarkup, /Nâng cao RTSP/);
   assert.doesNotMatch(rtspMarkup, /Cổng SDK/);
 
   context.setForm({ cameras: [], tables: [] });
@@ -170,7 +170,7 @@ test('admin camera normalizes and renders view_stream (auto/main/sub)', () => {
   context.setForm({ cameras: [c1, c2, cNvr], tables: [] });
   const markup = elements.get('cameraList').innerHTML;
   assert.match(markup, /class="form-select cam-view-stream"/);
-  assert.match(markup, /Luồng xem trực tiếp/);
+  assert.match(markup, /Luồng xem/);
   assert.match(markup, /value="auto"/);
   assert.match(markup, /value="main"/);
   assert.match(markup, /value="sub"/);

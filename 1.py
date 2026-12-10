@@ -598,7 +598,7 @@ if not os.path.exists(FFMPEG_PATH):
 
 DEFAULT_SITE = {
     "name": "Camera Highlight",
-    "tagline": "Xem lại và cắt video highlight bàn bida tự động",
+    "tagline": "",
     "theme": {
         "background": "#2c0b0b",
         "surface": "#660000",
@@ -6524,16 +6524,16 @@ def api_admin_tunnel_status():
 
     if online:
         status = "online"
-        msg = "Đã kết nối thành công với Cloudflare Tunnel"
+        msg = "Đã kết nối"
     elif is_proc_running:
         status = "connecting"
-        msg = "Tiến trình cloudflared đang chạy, đang kết nối Cloudflare..."
+        msg = "Đang kết nối Cloudflare..."
     elif _CONTROLHUB_PAIRING_CODE:
         status = "waiting"
-        msg = f"Máy đã tự đăng ký ControlHub, đang chờ gán quán (mã {_CONTROLHUB_PAIRING_CODE})"
+        msg = f"Chờ gán quán (mã {_CONTROLHUB_PAIRING_CODE})"
     else:
         status = "offline"
-        msg = "Chưa kết nối (Tiến trình cloudflared chưa chạy)"
+        msg = "Chưa kết nối"
 
     return jsonify({
         "ok": True,

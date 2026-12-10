@@ -262,7 +262,7 @@ class NvrPerCameraTests(unittest.TestCase):
         self.assertIn("Bàn 3 (NVR with backup)", body)
         self.assertIn('const CAMERA_MODE = "local";', body)
         self.assertIn("sourceToggleBtn", body)
-        self.assertIn("Local (Chính)", body)
+        self.assertIn('id="sourceToggleLabel">Local</span>', body)
 
     def test_list_videos_allows_backup_local_but_keeps_nvr_isolated(self):
         filename = "cam3_10-00-00_to_10-05-00_(11-09-2026).mp4"

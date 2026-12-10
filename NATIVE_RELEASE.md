@@ -24,6 +24,13 @@ is no longer started or packaged.
 Manual subdomain claim and legacy one-time bootstrap remain supported for
 backward compatibility.
 
+From 2.4.4, a configured subdomain that does not exist in ControlHub (HTTP 404)
+no longer traps the client in a claim retry loop. The installation continues
+authenticated self-registration and waits for administrator assignment. The
+assigned hostname must match the configured hostname before any token/config
+is replaced. Authentication, conflict, server and network failures remain
+errors; the client never creates public domains without administrator approval.
+
 The release keeps cloudflared.exe for the tunnel connection. Manual tunnel
 installation scripts in cloudflared_setup are no longer packaged; ControlHub
 supplies the domain and token. Existing local tokens remain supported.
@@ -154,10 +161,10 @@ clip starts muted so browser autoplay restrictions cannot block video.
 
 ## Packaging
 
-Build 2.4.3 with:
+Build 2.4.4 with:
 
 ```powershell
-.\package_native.ps1 -Version 2.4.3
+.\package_native.ps1 -Version 2.4.4
 ```
 
 Every GitHub release from 2.3.0 onward must attach the complete

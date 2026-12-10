@@ -166,7 +166,7 @@ test('preset playback rate buttons (0.5X, 1X, 2X, 4X) sit with section headers a
     assert.equal((html.match(new RegExp(`data-timeline-context="replay" data-rate="${rate}"`, 'g')) || []).length, 1);
     assert.equal((html.match(new RegExp(`data-timeline-context="cut" data-rate="${rate}"`, 'g')) || []).length, 1);
   });
-  assert.ok(html.includes('Tốc độ phát'));
+  assert.ok(html.includes('Tốc độ'));
   assert.ok(html.includes('Thu phóng'));
   assert.ok(html.includes('id="timelineZoomOut"'));
   assert.ok(html.includes('id="cutTimelineZoomOut"'));
@@ -340,7 +340,7 @@ test('previous-day navigation keeps replay and cut on date-correct absolute time
 test('action buttons feature cut video as primary and download button is removed', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.doesNotMatch(html, /id="downloadOriginalBtn"/);
-  assert.match(html, /id="cutButton" class="action primary cut-primary"[^>]*>[\s\S]*?Cắt Video<\/button>/);
+  assert.match(html, /id="cutButton" class="action primary cut-primary"[^>]*>[\s\S]*?Cắt video<\/button>/);
 });
 
 test('dragging timeline past 0h to the left rolls over into previous day', () => {
@@ -660,19 +660,19 @@ test('doneScreen integrates clean layout with 50/50 dual-stage button progress',
   assert.equal(elements.get('doneVideoWrap').style.display, 'block');
   assert.equal(elements.get('doneActions').style.display, 'flex');
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.ok(html.includes('Đã cắt video thành công'));
+  assert.ok(html.includes('Đã cắt xong'));
 
   // 2. Stage 1: cutting on PC (e.g. 25% total = 50% of PC cutting)
   context.setShareButtonProgress(25);
   assert.equal(elements.get('iosSaveShareBtn').disabled, true);
   assert.equal(elements.get('iosSaveShareFill').style.width, '25%');
-  assert.equal(elements.get('iosSaveShareText').textContent, 'Đang chuẩn bị video... 25%');
+  assert.equal(elements.get('iosSaveShareText').textContent, 'Đang chuẩn bị... 25%');
 
   // 3. Stage 2: downloading into phone (e.g. 75% total = 50% of stream)
   context.setShareButtonProgress(75);
   assert.equal(elements.get('iosSaveShareBtn').disabled, true);
   assert.equal(elements.get('iosSaveShareFill').style.width, '75%');
-  assert.equal(elements.get('iosSaveShareText').textContent, 'Đang chuẩn bị video... 75%');
+  assert.equal(elements.get('iosSaveShareText').textContent, 'Đang chuẩn bị... 75%');
 
   // 4. Ready state: 100% complete
   context.setShareButtonReady();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <title>Đăng nhập truy cập từ xa · {{ site.name or 'Cambida' }}</title>
+  <title>Đăng nhập · {{ site.name or 'Cambida' }}</title>
   <style>
     :root{color-scheme:dark;--bg:#0b1020;--card:#121a2b;--line:#24314a;--text:#f8fafc;--muted:#94a3b8;--primary:#0ea5e9;--danger:#fca5a5}
     *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#17233b 0,#0b1020 52%,#070b14 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
@@ -20,8 +20,8 @@
 <body>
   <main class="card">
     <div class="icon">🔒</div>
-    <h1>Truy cập từ ngoài mạng quán</h1>
-    <p>Bạn đang mở Cambida qua Internet. Nhập tài khoản và mật khẩu để tiếp tục.</p>
+    <h1>Truy cập từ xa</h1>
+    <p>Nhập tài khoản để truy cập từ ngoài mạng quán.</p>
     {% if error %}<div class="error">{{ error }}</div>{% endif %}
     <form method="post" autocomplete="on">
       <label for="username">Tài khoản</label>
@@ -30,7 +30,7 @@
       <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
       <button type="submit">Đăng nhập</button>
     </form>
-    <div class="note">Thiết bị dùng cùng mạng LAN của quán không cần đăng nhập.</div>
+    <div class="note">Mạng nội bộ không cần đăng nhập.</div>
   </main>
 </body>
 </html>

@@ -605,25 +605,25 @@
             <path d="m22 8-6 4 6 4V8Z"/>
             <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
           </svg>
-          <span>Xem trực tiếp · Toàn bộ bàn</span>
+          <span>Trực tiếp</span>
         </span>
       </div>
     </a>
     <div class="actions">
-      <button id="openAll" class="btn btn-action-open" type="button" title="Mở tất cả camera">
+      <button id="openAll" class="btn btn-action-open" type="button" title="Mở hết">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="6 3 20 12 6 21 6 3"/>
         </svg>
-        <span>Mở tất cả</span>
+        <span>Mở hết</span>
       </button>
-      <button id="closeAll" class="btn btn-action-close" type="button" title="Đóng tất cả camera">
+      <button id="closeAll" class="btn btn-action-close" type="button" title="Tắt hết">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect width="16" height="16" x="4" y="4" rx="2.5"/>
         </svg>
-        <span>Đóng tất cả</span>
+        <span>Tắt hết</span>
       </button>
       <div class="theme-switcher" role="group" aria-label="Giao diện hiển thị">
-        <button class="theme-btn" id="themeLight" type="button" data-theme-val="light" title="Chế độ Sáng (Bình minh)" aria-label="Chế độ Sáng">
+        <button class="theme-btn" id="themeLight" type="button" data-theme-val="light" title="Sáng" aria-label="Sáng">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2"/>
@@ -636,24 +636,24 @@
             <path d="m19.07 4.93-1.41 1.41"/>
           </svg>
         </button>
-        <button class="theme-btn" id="themeDark" type="button" data-theme-val="dark" title="Chế độ Tối (Hoàng hôn)" aria-label="Chế độ Tối">
+        <button class="theme-btn" id="themeDark" type="button" data-theme-val="dark" title="Tối" aria-label="Tối">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
         </button>
-        <button class="theme-btn" id="themeAuto" type="button" data-theme-val="auto" title="Tự động (06:00 - 18:00 Sáng, 18:00 - 06:00 Tối)" aria-label="Chế độ Tự động">
+        <button class="theme-btn" id="themeAuto" type="button" data-theme-val="auto" title="Tự động" aria-label="Tự động">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
             <polyline points="12 6 12 12 16 14"/>
           </svg>
         </button>
       </div>
-      <a class="btn back" href="/" title="Danh sách camera">
+      <a class="btn back" href="/" title="Trang chủ">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m12 19-7-7 7-7"/>
           <path d="M19 12H5"/>
         </svg>
-        <span>Danh sách camera</span>
+        <span>Trang chủ</span>
       </a>
     </div>
   </header>
@@ -663,7 +663,7 @@
       <div class="bar">
         <strong>{{ camera.name }}</strong>
         <div class="bar-controls">
-          <span class="badge-live" title="Luồng phụ · độ trễ thấp"><span class="live-dot"></span>LIVE SUBSTREAM</span>
+          <span class="badge-live" title="Luồng phụ · độ trễ thấp"><span class="live-dot"></span>LIVE</span>
           <button class="toggle" type="button">Đóng</button>
           <button class="fullscreen" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -682,7 +682,7 @@
               <circle cx="12" cy="13" r="3"/>
             </svg>
           </div>
-          <div>Camera đang tắt</div>
+          <div>Đang tắt</div>
         </div>
       </div>
     </section>

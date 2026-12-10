@@ -194,7 +194,7 @@ class AutoUpdateAndPrimaryLocalTests(unittest.TestCase):
         body = resp.get_data(as_text=True)
         # Verify source toggle UI exists for NVR-backed camera
         self.assertIn("sourceToggleBtn", body)
-        self.assertIn("Local (Chính)", body)
+        self.assertIn('id="sourceToggleLabel">Local</span>', body)
         self.assertIn('value="local"', body)
 
     def test_api_status_includes_version(self):

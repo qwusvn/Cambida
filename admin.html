@@ -352,12 +352,12 @@
           <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
           <circle cx="12" cy="13" r="3"/>
         </svg>
-        <h1 class="h4 mb-0 fw-bold">Quản trị Camera Highlight</h1>
+        <h1 class="h4 mb-0 fw-bold">Quản trị</h1>
         <span class="badge bg-primary" id="appVersionBadge">v{{ version or '2.2.0' }}</span>
         <span class="pulse-dot ms-1" title="Hệ thống đang hoạt động"></span>
-        <span id="navTunnelBadge" class="badge rounded-pill bg-secondary ms-2" style="font-size:0.75rem;">Cloudflare: Đang kiểm tra...</span>
+        <span id="navTunnelBadge" class="badge rounded-pill bg-secondary ms-2" style="font-size:0.75rem;">Tunnel: Đang kiểm tra...</span>
       </div>
-      <div class="muted small">{{ site.name or 'Camera Highlight' }} · Quản lý Camera & Phát lại Trực tiếp</div>
+      <div class="muted small">{{ site.name or 'Cambida' }}</div>
     </div>
     
     <div class="d-flex flex-wrap gap-2 align-items-center">
@@ -371,7 +371,7 @@
       </a>
       <a class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" href="/" target="_blank">
         <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-        <span>Trang Camera</span>
+        <span>Trang chủ</span>
       </a>
       <form action="/admin/logout" method="post" class="m-0">
         <button class="btn btn-outline-danger btn-sm d-inline-flex align-items-center" type="submit">
@@ -389,27 +389,27 @@
   <div class="nav-tabs-pro">
     <button type="button" class="nav-tab-btn active" onclick="switchAdminTab('tab-cameras', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-      <span>Bàn & Camera</span>
+      <span>Camera</span>
     </button>
     <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-health', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-      <span>Sức khỏe Hệ thống</span>
+      <span>Hệ thống</span>
     </button>
     <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-library', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
-      <span>Thư viện & Sự kiện</span>
+      <span>Thư viện</span>
     </button>
     <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-site', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-      <span>Thông tin & Giao diện</span>
+      <span>Giao diện</span>
     </button>
     <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-server', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
-      <span>Máy chủ & Mạng</span>
+      <span>Máy chủ</span>
     </button>
     <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-advanced', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-      <span>Nâng cao (JSON)</span>
+      <span>Nâng cao</span>
     </button>
   </div>
 
@@ -425,15 +425,11 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <span>Thêm Camera & Dò tìm Thiết bị Tự động</span>
+            <span>Thêm camera</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
-          <p class="form-text mt-0 mb-3">
-            Dò tìm tự động camera trong mạng LAN hoặc nhập thông tin host/IP để kiểm tra các kênh thực tế qua SDK (Dahua NetSDK / Hikvision / RTSP) trước khi thêm.
-          </p>
-
           <div class="row g-2">
             <div class="col-md-3">
               <label class="form-label" for="newCamName">Tên bàn</label>
@@ -442,15 +438,15 @@
             <div class="col-md-3">
               <label class="form-label" for="newCamVendor">Giao thức</label>
               <select id="newCamVendor" class="form-select">
-                <option value="dahua" selected>Dahua / Imou (NetSDK 37777)</option>
-                <option value="hikvision">Hikvision / Ezviz (SDK 8000)</option>
+                <option value="dahua" selected>Dahua / Imou (37777)</option>
+                <option value="hikvision">Hikvision / Ezviz (8000)</option>
                 <option value="kbvision">KBVision (8888)</option>
                 <option value="rtsp">RTSP (554)</option>
                 <option value="onvif">ONVIF (80)</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label" for="newCamHost">Host / IP thiết bị</label>
+              <label class="form-label" for="newCamHost">Địa chỉ IP</label>
               <input id="newCamHost" class="form-control" placeholder="192.168.1.100">
             </div>
             <div class="col-md-2">
@@ -463,16 +459,16 @@
             </div>
             <div class="col-md-3">
               <label class="form-label" for="newCamPass">Mật khẩu</label>
-              <input id="newCamPass" type="password" class="form-control" placeholder="Mật khẩu camera" autocomplete="new-password">
+              <input id="newCamPass" type="password" class="form-control" placeholder="Mật khẩu" autocomplete="new-password">
             </div>
             <div class="col-md-6 d-flex align-items-end gap-2">
               <button id="btnDiscoverCameras" class="btn btn-outline-custom flex-grow-1 d-inline-flex align-items-center justify-content-center" type="button">
                 <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <span>Dò tìm Thiết bị LAN</span>
+                <span>Dò LAN</span>
               </button>
               <button id="btnProbeCamera" class="btn btn-brand flex-grow-1 d-inline-flex align-items-center justify-content-center" type="button">
                 <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                <span>Kết nối & Kiểm tra Kênh</span>
+                <span>Kiểm tra kênh</span>
               </button>
             </div>
           </div>
@@ -483,7 +479,7 @@
           <!-- Kênh thực tế phát hiện được -->
           <div id="probeChannelsSection" class="mt-3 p-3 border rounded d-none" style="background: var(--soft); border-color: var(--border) !important;">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <strong class="small">Kênh thực tế phát hiện được từ thiết bị:</strong>
+              <strong class="small">Kênh tìm thấy:</strong>
               <div class="d-flex gap-2">
                 <button id="btnSelectAllChannels" class="btn btn-link btn-sm p-0 text-decoration-none" type="button">Chọn tất cả</button>
                 <span class="text-muted">|</span>
@@ -496,17 +492,16 @@
 
           <!-- Thêm thủ công legacy -->
           <details class="mt-3">
-            <summary class="small text-muted">Cấu hình tương thích (Thêm thủ công / Đầu ghi NVR cũ)</summary>
+            <summary class="small text-muted">Thêm thủ công</summary>
             <div class="p-3 border rounded mt-2 small" style="background: var(--soft); border-color: var(--border) !important;">
-              <div class="muted mb-2">Thêm camera đơn lẻ hoặc đầu ghi NVR thủ công khi không dùng tự động dò tìm:</div>
               <div class="d-flex flex-wrap gap-2">
                 <button id="addLocalCamera" class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" type="button">
                   <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
-                  <span>Thêm Local (RTSP/NetSDK thủ công)</span>
+                  <span>Thêm camera</span>
                 </button>
                 <button id="addNvrCamera" class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" type="button">
                   <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
-                  <span>Thêm NVR (Đầu ghi thủ công)</span>
+                  <span>Thêm NVR</span>
                 </button>
               </div>
             </div>
@@ -519,13 +514,13 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-            <span>Danh sách Kênh Camera & Bàn Bida</span>
+            <span>Danh sách camera</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
           <div id="cameraList" class="row g-3">
-            <div class="col-12 muted">Đang nạp danh sách camera...</div>
+            <div class="col-12 muted">Đang tải...</div>
           </div>
         </div>
       </section>
@@ -535,13 +530,13 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-            <span>Mã QR Theo Bàn Cho Khách Quét</span>
+            <span>Mã QR bàn</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
           <p class="form-text mt-0 mb-3">
-            Mỗi bàn bida có một mã QR riêng biệt. In và dán tại bàn để khách quét và xem lại các pha đánh highlight.
+            In và dán tại bàn để khách quét xem lại.
           </p>
           <div id="qrGrid" class="row g-3"></div>
         </div>
@@ -557,7 +552,7 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            <span>Trung tâm Vận hành & Giám sát Hệ thống</span>
+            <span>Trạng thái hệ thống</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
@@ -565,25 +560,25 @@
           
           <!-- Health Summary Metrics -->
           <div id="healthSummary" class="row g-3 mb-4">
-            <div class="muted">Đang đọc trạng thái sức khỏe máy chủ...</div>
+            <div class="muted">Đang tải...</div>
           </div>
 
           <!-- Camera Health List -->
-          <h3 class="h6 fw-bold mb-2">Trạng thái ghi hình từng Camera:</h3>
+          <h3 class="h6 fw-bold mb-2">Ghi hình</h3>
           <div id="cameraHealth" class="list-group mb-4" style="border-radius: 10px; overflow: hidden;"></div>
 
           <div class="d-flex flex-wrap gap-2">
             <button id="refreshHealth" type="button" class="btn btn-brand btn-sm d-inline-flex align-items-center">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              <span>Làm mới trạng thái</span>
+              <span>Làm mới</span>
             </button>
             <button id="reconcileLibrary" type="button" class="btn btn-outline-custom btn-sm d-inline-flex align-items-center">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-              <span>Kiểm tra toàn bộ video (Reconcile)</span>
+              <span>Đồng bộ video</span>
             </button>
             <button id="safeRestart" type="button" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-              <span>Khởi động lại Server</span>
+              <span>Khởi động lại</span>
             </button>
           </div>
         </div>
@@ -600,21 +595,21 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
-            <span>Thư viện Video & Quản lý Clip Khóa</span>
+            <span>Thư viện video</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
           <div class="input-group mb-3">
-            <input id="librarySearch" class="form-control" placeholder="Tìm tên file video hoặc ghi chú...">
+            <input id="librarySearch" class="form-control" placeholder="Tìm tên file hoặc ghi chú...">
             <button id="searchLibrary" class="btn btn-brand d-inline-flex align-items-center" type="button">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <span>Tìm kiếm</span>
+              <span>Tìm</span>
             </button>
           </div>
           <div id="videoLibrary" class="list-group mb-4" style="max-height: 480px; overflow-y: auto;"></div>
 
-          <h3 class="h6 fw-bold mb-2">Sự kiện mới đánh dấu:</h3>
+          <h3 class="h6 fw-bold mb-2">Sự kiện</h3>
           <div id="eventList" class="list-group" style="max-height: 320px; overflow-y: auto;"></div>
         </div>
       </section>
@@ -624,12 +619,12 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 2.4-5a2 2 0 0 1 1.8-1h11.6a2 2 0 0 1 1.8 1l2.4 5H4Z"/><path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4Z"/><path d="m6.6 5 3.8 6"/><path d="m13.6 5 3.8 6"/></svg>
-            <span>Video Đã Ghép (Merged Clips)</span>
+            <span>Video đã cắt</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
-          <p class="form-text mt-0 mb-3">Xóa nhanh các file ghép highlight cũ để giải phóng ổ cứng; video gốc không bị ảnh hưởng.</p>
+          <p class="form-text mt-0 mb-3">Xóa video đã cắt không ảnh hưởng video gốc.</p>
           <div id="mergedVideos" class="list-group"></div>
         </div>
       </section>
@@ -644,36 +639,34 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-            <span>Thông tin Quán & Giao diện Khách</span>
+            <span>Thông tin & giao diện</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
-          <p class="form-text mt-0 mb-3">Tùy biến tên thương hiệu, khẩu hiệu và màu sắc chủ đạo hiển thị trên trang điện thoại của khách.</p>
-          
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label" for="siteName">Tên CLB Bida / Quán</label>
+              <label class="form-label" for="siteName">Tên quán</label>
               <input id="siteName" class="form-control" maxlength="80" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label" for="siteTagline">Khẩu hiệu / Giới thiệu</label>
+              <label class="form-label" for="siteTagline">Mô tả ngắn</label>
               <input id="siteTagline" class="form-control" maxlength="160">
             </div>
             <div class="col-sm-6 col-md-3">
-              <label class="form-label" for="themeBackground">Màu nền chính</label>
+              <label class="form-label" for="themeBackground">Màu nền</label>
               <input id="themeBackground" type="color" class="form-control form-control-color w-100">
             </div>
             <div class="col-sm-6 col-md-3">
-              <label class="form-label" for="themeSurface">Màu mảng nền (Surface)</label>
+              <label class="form-label" for="themeSurface">Màu thẻ</label>
               <input id="themeSurface" type="color" class="form-control form-control-color w-100">
             </div>
             <div class="col-sm-6 col-md-3">
-              <label class="form-label" for="themePrimary">Màu thương hiệu (Primary)</label>
+              <label class="form-label" for="themePrimary">Màu chính</label>
               <input id="themePrimary" type="color" class="form-control form-control-color w-100">
             </div>
             <div class="col-sm-6 col-md-3">
-              <label class="form-label" for="themeAccent">Màu nhấn (Accent)</label>
+              <label class="form-label" for="themeAccent">Màu nhấn</label>
               <input id="themeAccent" type="color" class="form-control form-control-color w-100">
             </div>
           </div>
@@ -689,83 +682,83 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
-            <span>Máy chủ, Dung lượng Ổ Đĩa & Mạng</span>
+            <span>Máy chủ & mạng</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
           <div class="row g-3">
             <div class="col-md-3">
-              <label class="form-label" for="serverPort">Port Web Server</label>
+              <label class="form-label" for="serverPort">Cổng web</label>
               <input id="serverPort" type="number" min="1" max="65535" class="form-control">
             </div>
             <div class="col-md-3">
-              <label class="form-label" for="diskLimit">Giới hạn ổ đĩa (GB)</label>
+              <label class="form-label" for="diskLimit">Giới hạn lưu (GB)</label>
               <input id="diskLimit" type="number" min="1" class="form-control">
             </div>
             <div class="col-md-3">
-              <label class="form-label" for="minFreeDisk">Ổ D trống tối thiểu (GB)</label>
+              <label class="form-label" for="minFreeDisk">Trống tối thiểu (GB)</label>
               <input id="minFreeDisk" type="number" min="1" class="form-control">
             </div>
             <div class="col-md-3">
-              <label class="form-label" for="recordDuration">Độ dài mỗi video (giây)</label>
+              <label class="form-label" for="recordDuration">Độ dài đoạn (giây)</label>
               <input id="recordDuration" type="number" min="10" class="form-control">
             </div>
             <div class="col-md-3">
-              <label class="form-label" for="recordTimeout">Timeout FFmpeg (giây)</label>
+              <label class="form-label" for="recordTimeout">Timeout ghi (giây)</label>
               <input id="recordTimeout" type="number" min="15" class="form-control">
             </div>
             <div class="col-md-3">
-              <label class="form-label" for="maxMergeMinutes">Ghép video tối đa (phút)</label>
+              <label class="form-label" for="maxMergeMinutes">Cắt tối đa (phút)</label>
               <input id="maxMergeMinutes" type="number" min="1" max="1440" class="form-control">
             </div>
             <div class="col-md-3">
-              <label class="form-label" for="cameraStall">Cảnh báo treo sau (giây)</label>
+              <label class="form-label" for="cameraStall">Cảnh báo treo (giây)</label>
               <input id="cameraStall" type="number" min="60" class="form-control">
             </div>
             <div class="col-md-3">
-              <label class="form-label" for="maxJobs">Job cắt/ghép đồng thời</label>
+              <label class="form-label" for="maxJobs">Luồng cắt đồng thời</label>
               <input id="maxJobs" type="number" min="1" max="4" class="form-control">
             </div>
             <div class="col-md-4">
-              <label class="form-label" for="minRecordingRatio">Tỷ lệ video hợp lệ</label>
+              <label class="form-label" for="minRecordingRatio">Tỷ lệ hợp lệ</label>
               <input id="minRecordingRatio" type="number" min="0.5" max="1" step="0.05" class="form-control">
-              <div class="form-text">0.9 = video đạt ít nhất 90% thời lượng danh nghĩa.</div>
+              <div class="form-text">VD: 0.9 = 90%</div>
             </div>
             <div class="col-md-8">
               <label class="form-label" for="publicBaseUrl">Subdomain Cloudflare</label>
-              <input id="publicBaseUrl" class="form-control" placeholder="Tự nhận từ ControlHub 2.3.1" autocomplete="off">
-              <div class="form-text">Từ 2.3.1, máy tự đăng ký với ControlHub. Chỉ cần gán máy vào quán trên ControlHub; Cambida tự nhận subdomain + Tunnel Token. Ô này vẫn cho phép nhập tay để tương thích cấu hình cũ.</div>
+              <input id="publicBaseUrl" class="form-control" placeholder="Tự nhận từ ControlHub" autocomplete="off">
+              <div class="form-text">Tự nhận từ ControlHub hoặc nhập tay.</div>
             </div>
             <div class="col-12">
               <div class="p-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border);">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                   <div class="d-flex align-items-center gap-2">
                     <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-                    <strong style="font-size: 0.95rem;">Trạng thái Cloudflare Tunnel</strong>
+                    <strong style="font-size: 0.95rem;">Cloudflare Tunnel</strong>
                     <span id="tunnelStatusBadge" class="badge rounded-pill bg-secondary ms-2">Đang tải...</span>
                   </div>
                   <button type="button" class="btn btn-outline-custom btn-sm d-inline-flex align-items-center gap-1" id="btnCheckTunnel" onclick="checkCloudflareTunnelStatus(true)">
                     <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                    <span>Kiểm tra kết nối</span>
+                    <span>Kiểm tra</span>
                   </button>
                 </div>
-                <div id="tunnelStatusDetail" class="form-text text-muted">Đang kiểm tra kết nối với Cloudflare...</div>
+                <div id="tunnelStatusDetail" class="form-text text-muted">Đang kiểm tra...</div>
                 <div id="tunnelPublicUrlWrap" class="mt-2" style="display:none;">
-                  <span class="text-muted small">Link truy cập từ xa: </span>
+                  <span class="text-muted small">Link truy cập: </span>
                   <a id="tunnelPublicLink" href="#" target="_blank" class="text-info text-decoration-none fw-semibold"></a>
                 </div>
               </div>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Tự khởi động cùng Windows & Khay hệ thống</label>
+              <label class="form-label">Khởi động Windows</label>
               <div class="d-flex gap-4 pt-2">
-                <label class="form-check-label"><input id="runOnStartup" type="checkbox" class="form-check-input me-1"> Khởi động cùng Windows</label>
-                <label class="form-check-label"><input id="runInTray" type="checkbox" class="form-check-input me-1"> Thu nhỏ xuống System Tray</label>
+                <label class="form-check-label"><input id="runOnStartup" type="checkbox" class="form-check-input me-1"> Mở cùng Windows</label>
+                <label class="form-check-label"><input id="runInTray" type="checkbox" class="form-check-input me-1"> Chạy khay hệ thống</label>
               </div>
             </div>
             <div class="col-md-6">
-              <label class="form-label" for="telegramToken">Telegram Bot Token (Thông báo sự cố)</label>
+              <label class="form-label" for="telegramToken">Telegram Bot Token</label>
               <input id="telegramToken" type="password" class="form-control">
             </div>
             <div class="col-md-6">
@@ -785,26 +778,26 @@
         <div class="card-pro-header">
           <h2 class="card-pro-title">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span>Cấu hình Gốc (config.json) & Sao lưu / Phục hồi</span>
+            <span>Cấu hình JSON</span>
           </h2>
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
-          <p class="form-text mt-0 mb-3">Chỉ chỉnh sửa trực tiếp khi cần tùy biến đường dẫn lưu trữ, định dạng file hoặc tham số chuyên sâu.</p>
+          <p class="form-text mt-0 mb-3">Chỉnh sửa trực tiếp config.json.</p>
           <textarea id="rawConfig" class="form-control mb-3"></textarea>
           
           <div class="d-flex flex-wrap gap-2">
             <button class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" type="button" id="loadRaw">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              <span>Nạp JSON vào Biểu mẫu</span>
+              <span>Nạp vào form</span>
             </button>
             <a class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" href="/api/admin/config/download">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              <span>Tải file Backup config.json</span>
+              <span>Tải sao lưu</span>
             </a>
             <label class="btn btn-outline-custom btn-sm mb-0 d-inline-flex align-items-center">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1.6-9.6A2 2 0 0 1 7.6 9h12.8a2 2 0 0 1 2 2.2l-1.6 8.8H4Z"/><path d="M4 20V4a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v3"/></svg>
-              <span>Khôi phục từ file Backup</span>
+              <span>Khôi phục</span>
               <input id="restoreConfig" type="file" accept="application/json,.json" hidden>
             </label>
           </div>
@@ -817,15 +810,15 @@
       <div class="d-flex align-items-center gap-2">
         <button class="btn btn-brand px-4 py-2 d-inline-flex align-items-center" type="submit">
           <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          <span>Lưu Cấu hình Toàn bộ</span>
+          <span>Lưu cấu hình</span>
         </button>
         <button id="restartServerSticky" type="button" class="btn btn-outline-danger py-2 d-inline-flex align-items-center">
           <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-          <span>Khởi động lại Server</span>
+          <span>Khởi động lại</span>
         </button>
       </div>
       <div class="muted small d-none d-md-block">
-        Thay đổi camera, port hoặc FFmpeg cần khởi động lại Server để có hiệu lực.
+        Đổi camera hoặc cổng cần khởi động lại.
       </div>
     </div>
 
@@ -856,7 +849,7 @@
   const notice = (text, ok=true) => {
     $('notice').innerHTML = `
       <div class="alert ${ok ? 'alert-success' : 'alert-danger'} alert-dismissible fade show mb-4 d-flex justify-content-between align-items-center" role="alert">
-        <div class="d-flex align-items-center">${ok ? ICONS.check : ICONS.alert}<div><strong>${ok ? 'Thành công:' : 'Thông báo:'}</strong> ${esc(text)}</div></div>
+        <div class="d-flex align-items-center">${ok ? ICONS.check : ICONS.alert}<div>${esc(text)}</div></div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.remove()"></button>
       </div>`;
     window.scrollTo({top: 0, behavior: 'smooth'});
@@ -950,10 +943,10 @@
       const isNvr = playback === 'nvr';
       const localTransport = String(cam.local_transport || 'rtsp').toLowerCase() === 'netsdk' ? 'netsdk' : 'rtsp';
 
-      const rtspFields = localTransport === 'rtsp' ? `<div class="col-md-4"><label class="form-label">Preset RTSP camera</label><select class="form-select cam-preset" data-index="${index}"><option value="hikvision" ${preset(cam)==='hikvision'?'selected':''}>Hikvision / chuẩn cũ</option><option value="dahua" ${preset(cam)==='dahua'?'selected':''}>Dahua</option><option value="custom" ${preset(cam)==='custom'?'selected':''}>Tự chỉnh</option></select></div>` : '';
+      const rtspFields = localTransport === 'rtsp' ? `<div class="col-md-4"><label class="form-label">Preset RTSP</label><select class="form-select cam-preset" data-index="${index}"><option value="hikvision" ${preset(cam)==='hikvision'?'selected':''}>Hikvision</option><option value="dahua" ${preset(cam)==='dahua'?'selected':''}>Dahua</option><option value="custom" ${preset(cam)==='custom'?'selected':''}>Tự chỉnh</option></select></div>` : '';
       const netsdkFields = localTransport === 'netsdk' ? `<div class="col-md-4"><label class="form-label">Cổng SDK</label><input class="form-control cam-netsdk-port" data-index="${index}" type="number" min="1" max="65535" value="${esc(cam.netsdk_port ?? 37777)}"></div><div class="col-md-4"><label class="form-label">Kênh SDK</label><input class="form-control cam-netsdk-channel" data-index="${index}" type="number" min="1" value="${esc(cam.netsdk_channel ?? 1)}"></div>` : '';
       const localFields = `
-        <div class="col-md-4"><label class="form-label">Giao thức kết nối</label><select class="form-select cam-local-transport" data-index="${index}"><option value="rtsp" ${localTransport==='rtsp'?'selected':''}>RTSP (554)</option><option value="netsdk" ${localTransport==='netsdk'?'selected':''}>SDK hãng</option></select></div>
+        <div class="col-md-4"><label class="form-label">Giao thức</label><select class="form-select cam-local-transport" data-index="${index}"><option value="rtsp" ${localTransport==='rtsp'?'selected':''}>RTSP (554)</option><option value="netsdk" ${localTransport==='netsdk'?'selected':''}>SDK hãng</option></select></div>
         ${rtspFields}
         ${netsdkFields}
         <div class="col-md-4"><label class="form-label">IP Camera</label><input class="form-control cam-ip" data-index="${index}" value="${esc(cam.ip || '')}" placeholder="192.168.1.208"></div>
@@ -972,18 +965,18 @@
         <div class="col-12 mt-2">
           <div class="form-check form-switch">
             <input class="form-check-input cam-backup-local" type="checkbox" id="backupLocal_${index}" data-index="${index}" ${cam.backup_local ? 'checked' : ''}>
-            <label class="form-check-label fw-semibold" for="backupLocal_${index}">Ghi hình trên máy tính (Nguồn chính Local)</label>
-            <div class="form-text">${cam.backup_local ? 'BẬT: Máy tính ghi hình trực tiếp làm nguồn phát lại chính (Server 1: Local). Đầu ghi NVR lưu trữ song song làm dự phòng (Server 2: NVR).' : 'TẮT: Chỉ phát lại từ đầu ghi NVR (Server 2). Không chạy worker ghi hình cục bộ trên máy tính.'}</div>
+            <label class="form-check-label fw-semibold" for="backupLocal_${index}">Ghi trên máy tính (Local)</label>
+            <div class="form-text">${cam.backup_local ? 'Bật: ghi trên máy tính (chính), NVR dự phòng.' : 'Tắt: chỉ phát từ NVR.'}</div>
           </div>
         </div>`;
 
       const advanced = isNvr
-        ? `<details class="mt-3"><summary class="d-inline-flex align-items-center">${ICONS.settings}<span>Cấu hình đầu ghi nâng cao (Timezone, Timeout, HTTPS)</span></summary><div class="row g-2 mt-2 p-2 rounded" style="background:var(--soft);"><div class="col-md-3"><label class="form-label">UTC offset (phút)</label><input class="form-control cam-nvr-timezone" data-index="${index}" type="number" min="-840" max="840" value="${esc(cam.timezone_offset_minutes ?? 420)}"><div class="form-text">Việt Nam = 420.</div></div><div class="col-md-3"><label class="form-label">Timeout kết nối (giây)</label><input class="form-control cam-nvr-connect-timeout" data-index="${index}" type="number" min="1" value="${esc(cam.connect_timeout_sec ?? 5)}"></div><div class="col-md-3"><label class="form-label">Timeout đọc (giây)</label><input class="form-control cam-nvr-read-timeout" data-index="${index}" type="number" min="5" value="${esc(cam.read_timeout_sec ?? 30)}"></div><div class="col-md-3"><label class="form-label">Mỗi lần phát (giây)</label><input class="form-control cam-nvr-playback-chunk" data-index="${index}" type="number" min="30" max="3600" value="${esc(cam.playback_chunk_sec ?? 300)}"><div class="form-text">Độ dài đoạn phát Dahua</div></div><div class="col-md-3"><label class="form-label">HTTPS</label><div class="pt-2"><label class="form-check-label"><input class="cam-nvr-https form-check-input me-1" data-index="${index}" type="checkbox" ${cam.use_https ? 'checked' : ''}> Dùng HTTPS</label></div></div></div></details>`
+        ? `<details class="mt-3"><summary class="d-inline-flex align-items-center">${ICONS.settings}<span>Nâng cao NVR</span></summary><div class="row g-2 mt-2 p-2 rounded" style="background:var(--soft);"><div class="col-md-3"><label class="form-label">UTC offset (phút)</label><input class="form-control cam-nvr-timezone" data-index="${index}" type="number" min="-840" max="840" value="${esc(cam.timezone_offset_minutes ?? 420)}"><div class="form-text">Việt Nam = 420.</div></div><div class="col-md-3"><label class="form-label">Timeout kết nối (giây)</label><input class="form-control cam-nvr-connect-timeout" data-index="${index}" type="number" min="1" value="${esc(cam.connect_timeout_sec ?? 5)}"></div><div class="col-md-3"><label class="form-label">Timeout đọc (giây)</label><input class="form-control cam-nvr-read-timeout" data-index="${index}" type="number" min="5" value="${esc(cam.read_timeout_sec ?? 30)}"></div><div class="col-md-3"><label class="form-label">Mỗi lần phát (giây)</label><input class="form-control cam-nvr-playback-chunk" data-index="${index}" type="number" min="30" max="3600" value="${esc(cam.playback_chunk_sec ?? 300)}"><div class="form-text">Độ dài đoạn phát Dahua</div></div><div class="col-md-3"><label class="form-label">HTTPS</label><div class="pt-2"><label class="form-check-label"><input class="cam-nvr-https form-check-input me-1" data-index="${index}" type="checkbox" ${cam.use_https ? 'checked' : ''}> Dùng HTTPS</label></div></div></div></details>`
         : localTransport === 'rtsp'
-          ? `<details class="mt-3"><summary class="d-inline-flex align-items-center">${ICONS.sliders}<span>Chỉnh luồng RTSP camera nâng cao</span></summary><div class="row g-2 mt-2 p-2 rounded" style="background:var(--soft);"><div class="col-md-2"><label class="form-label">Port RTSP</label><input class="form-control cam-port" data-index="${index}" type="number" value="${esc(cam.port || 554)}"></div><div class="col-md-5"><label class="form-label">Luồng ghi</label><input class="form-control cam-record-path" data-index="${index}" value="${esc(cam.record_path || 'h264/ch1/main/av_stream')}"></div><div class="col-md-5"><label class="form-label">Luồng xem trực tiếp</label><input class="form-control cam-preview-path" data-index="${index}" value="${esc(cam.preview_path || 'h264/ch1/sub/av_stream')}"></div><div class="col-md-6"><label class="form-label">URL RTSP ghi đầy đủ (ghi đè, tùy chọn)</label><input class="form-control cam-record-url" data-index="${index}" value="${esc(cam.record_rtsp_url || '')}" placeholder="rtsp://..."></div><div class="col-md-6"><label class="form-label">URL RTSP xem đầy đủ (ghi đè, tùy chọn)</label><input class="form-control cam-preview-url" data-index="${index}" value="${esc(cam.preview_rtsp_url || '')}" placeholder="rtsp://..."></div></div></details>`
+          ? `<details class="mt-3"><summary class="d-inline-flex align-items-center">${ICONS.sliders}<span>Nâng cao RTSP</span></summary><div class="row g-2 mt-2 p-2 rounded" style="background:var(--soft);"><div class="col-md-2"><label class="form-label">Port RTSP</label><input class="form-control cam-port" data-index="${index}" type="number" value="${esc(cam.port || 554)}"></div><div class="col-md-5"><label class="form-label">Luồng ghi</label><input class="form-control cam-record-path" data-index="${index}" value="${esc(cam.record_path || 'h264/ch1/main/av_stream')}"></div><div class="col-md-5"><label class="form-label">Luồng xem trực tiếp</label><input class="form-control cam-preview-path" data-index="${index}" value="${esc(cam.preview_path || 'h264/ch1/sub/av_stream')}"></div><div class="col-md-6"><label class="form-label">URL RTSP ghi (tùy chọn)</label><input class="form-control cam-record-url" data-index="${index}" value="${esc(cam.record_rtsp_url || '')}" placeholder="rtsp://..."></div><div class="col-md-6"><label class="form-label">URL RTSP xem (tùy chọn)</label><input class="form-control cam-preview-url" data-index="${index}" value="${esc(cam.preview_rtsp_url || '')}" placeholder="rtsp://..."></div></div></details>`
           : '';
 
-      const testBtnText = isNvr ? `${ICONS.zap}<span>Kiểm tra NVR</span>` : `${ICONS.zap}<span>Kiểm tra Kết nối</span>`;
+      const testBtnText = `${ICONS.zap}<span>Kiểm tra</span>`;
       const badgeClass = isNvr ? 'bg-indigo-900 text-indigo-300' : 'bg-primary text-white';
       const badgeText = isNvr ? 'Local + NVR' : (localTransport === 'netsdk' ? 'SDK hãng' : 'RTSP');
 
@@ -1001,15 +994,15 @@
           </div>
         </div>
         <div class="row g-2">
-          <div class="col-md-3"><label class="form-label">Tên bàn bida</label><input class="form-control cam-name" data-index="${index}" value="${esc(cam.name || `Bàn ${index + 1}`)}"></div>
-          <div class="col-md-3"><label class="form-label">Nguồn kênh</label><select class="form-select cam-playback-source" data-index="${index}"><option value="local" ${playback==='local'?'selected':''}>Local (Camera độc lập)</option><option value="nvr" ${playback==='nvr'?'selected':''}>Local + NVR dự phòng</option></select></div>
-          <div class="col-md-3"><label class="form-label">Luồng xem trực tiếp</label><select class="form-select cam-view-stream" data-index="${index}"><option value="auto" ${(cam.view_stream||'auto')==='auto'?'selected':''}>Tự động (Auto)</option><option value="main" ${(cam.view_stream||'')==='main'?'selected':''}>Luồng chính (Main)</option><option value="sub" ${(cam.view_stream||'')==='sub'?'selected':''}>Luồng phụ (Sub)</option></select></div>
-          <div class="col-md-3"><label class="form-label">Tỉ lệ khung hình</label><select class="form-select cam-aspect-ratio" data-index="${index}"><option value="auto" ${(cam.aspect_ratio||'auto')==='auto'?'selected':''}>Tự động (Auto)</option><option value="16:9" ${(cam.aspect_ratio||'')==='16:9'?'selected':''}>16:9 (Màn rộng)</option><option value="4:3" ${(cam.aspect_ratio||'')==='4:3'?'selected':''}>4:3 (Tiêu chuẩn)</option></select></div>
+          <div class="col-md-3"><label class="form-label">Tên bàn</label><input class="form-control cam-name" data-index="${index}" value="${esc(cam.name || `Bàn ${index + 1}`)}"></div>
+          <div class="col-md-3"><label class="form-label">Nguồn</label><select class="form-select cam-playback-source" data-index="${index}"><option value="local" ${playback==='local'?'selected':''}>Local</option><option value="nvr" ${playback==='nvr'?'selected':''}>Local + NVR</option></select></div>
+          <div class="col-md-3"><label class="form-label">Luồng xem</label><select class="form-select cam-view-stream" data-index="${index}"><option value="auto" ${(cam.view_stream||'auto')==='auto'?'selected':''}>Tự động</option><option value="main" ${(cam.view_stream||'')==='main'?'selected':''}>Chính</option><option value="sub" ${(cam.view_stream||'')==='sub'?'selected':''}>Phụ</option></select></div>
+          <div class="col-md-3"><label class="form-label">Tỉ lệ khung hình</label><select class="form-select cam-aspect-ratio" data-index="${index}"><option value="auto" ${(cam.aspect_ratio||'auto')==='auto'?'selected':''}>Tự động</option><option value="16:9" ${(cam.aspect_ratio||'')==='16:9'?'selected':''}>16:9</option><option value="4:3" ${(cam.aspect_ratio||'')==='4:3'?'selected':''}>4:3</option></select></div>
           ${isNvr ? nvrFields : localFields}
         </div>
         ${advanced}
       </div></div>`;
-    }).join('') || '<div class="col-12 muted py-3 text-center">Chưa có kênh camera nào. Nhập thông tin ở trên hoặc bấm "Dò tìm thiết bị LAN" để bắt đầu.</div>';
+    }).join('') || '<div class="col-12 muted py-3 text-center">Chưa có kênh camera nào.</div>';
   }
 
   function cameraValues() {
@@ -1082,7 +1075,7 @@
             <a class="btn btn-sm btn-brand w-100" download="qr-${esc(t.id)}.png" href="/qr/table/${encodeURIComponent(t.id)}.png">Tải PNG</a>
           </div>
         </div>
-      </div>`).join('') : '<div class="muted col-12 py-3 text-center">Chưa có camera để tạo mã QR bàn.</div>';
+      </div>`).join('') : '<div class="muted col-12 py-3 text-center">Chưa có camera.</div>';
   }
 
   function setForm(config) {
@@ -1198,7 +1191,7 @@
   async function discoverCameras() {
     const box = $('discoverResult');
     box.classList.remove('d-none');
-    box.innerHTML = '<div class="small text-muted py-2"><span class="spinner-border spinner-border-sm me-1"></span> Đang dò tìm thiết bị trong mạng LAN...</div>';
+    box.innerHTML = '<div class="small text-muted py-2"><span class="spinner-border spinner-border-sm me-1"></span> Đang dò thiết bị LAN...</div>';
     try {
       const response = await fetch('/api/admin/camera/discover');
       const data = await response.json();
@@ -1208,7 +1201,7 @@
       }
       const devices = data.devices || [];
       if (!devices.length) {
-        box.innerHTML = '<div class="alert alert-secondary py-2 small mb-0">Không tìm thấy thiết bị nào trong mạng LAN.</div>';
+        box.innerHTML = '<div class="alert alert-secondary py-2 small mb-0">Không tìm thấy thiết bị nào.</div>';
         return;
       }
       box.innerHTML = `
@@ -1263,7 +1256,7 @@
     } else {
       $('newCamPort').value = VENDOR_DEFAULT_PORTS[vendor] || 8000;
     }
-    notice(`Đã điền thông số thiết bị ${ip}:${$('newCamPort').value}`, true);
+    notice(`Đã điền ${ip}:${$('newCamPort').value}`, true);
   });
 
   let activeProbeData = null;
@@ -1290,17 +1283,17 @@
 
     if (!host) {
       noticeEl.className = 'mt-3 alert alert-danger py-2 small';
-      noticeEl.textContent = 'Vui lòng nhập địa chỉ IP hoặc Host của camera/đầu ghi.';
+      noticeEl.textContent = 'Nhập địa chỉ IP hoặc Host.';
       return;
     }
     if (!username) {
       noticeEl.className = 'mt-3 alert alert-danger py-2 small';
-      noticeEl.textContent = 'Vui lòng nhập tài khoản thiết bị.';
+      noticeEl.textContent = 'Nhập tài khoản.';
       return;
     }
     if (!password) {
       noticeEl.className = 'mt-3 alert alert-danger py-2 small';
-      noticeEl.textContent = 'Vui lòng nhập mật khẩu thiết bị.';
+      noticeEl.textContent = 'Nhập mật khẩu.';
       return;
     }
 
@@ -1317,13 +1310,13 @@
 
       if (response.status === 501) {
         noticeEl.className = 'mt-3 alert alert-warning py-2 small';
-        noticeEl.textContent = (data.error || data.message || 'Chưa hỗ trợ xác thực và liệt kê kênh SDK cho giao thức này') + '. Không thể xác định kênh thực tế và không tự giả định kênh.';
+        noticeEl.textContent = data.error || data.message || 'Chưa hỗ trợ kiểm tra kênh cho giao thức này.';
         return;
       }
 
       if (response.status === 503 || !response.ok || !data.ok) {
         noticeEl.className = 'mt-3 alert alert-danger py-2 small';
-        noticeEl.textContent = (data.message || data.error || 'Không thể xác thực hoặc kết nối tới thiết bị.') + ' (Thiếu SDK hoặc không thể xác định kênh. Tuyệt đối không tự đoán kênh và không tạo camera giả).';
+        noticeEl.textContent = data.message || data.error || 'Không kết nối hoặc lấy được danh sách kênh.';
         return;
       }
 
@@ -1340,12 +1333,12 @@
       const channels = data.channels || [];
       if (!channels.length) {
         noticeEl.className = 'mt-3 alert alert-warning py-2 small';
-        noticeEl.textContent = (data.message ? data.message + '. ' : '') + 'Thiết bị không trả về kênh thực tế nào (thiếu SDK hoặc không thể xác định kênh). Tuyệt đối không tự đoán kênh và không tạo camera giả.';
+        noticeEl.textContent = data.message || 'Không tìm thấy kênh nào từ thiết bị.';
         return;
       }
 
       noticeEl.className = 'mt-3 alert alert-success py-2 small';
-      noticeEl.textContent = data.message || `Đã kết nối thành công và phát hiện ${channels.length} kênh thực tế.`;
+      noticeEl.textContent = data.message || `Tìm thấy ${channels.length} kênh.`;
 
       sectionEl.classList.remove('d-none');
       listEl.innerHTML = channels.map(ch => {
@@ -1353,7 +1346,7 @@
         const chName = ch.name || `Kênh ${chId}`;
         const onlineTag = ch.online !== undefined && ch.online !== null
           ? (ch.online ? ' · <span class="badge text-bg-success">Online</span>' : ' · <span class="badge text-bg-secondary">Offline</span>')
-          : ' · <span class="badge text-bg-warning">Chưa rõ trạng thái</span>';
+          : ' · <span class="badge text-bg-warning">Chưa rõ</span>';
         return `
           <div class="form-check py-1 border-bottom" style="border-color:var(--border) !important;">
             <input class="form-check-input probe-channel-cb" type="checkbox" id="probeCh_${chId}" data-channel-id="${esc(chId)}" data-sdk-channel="${esc(ch.sdk_channel_number ?? chId)}" data-channel-name="${esc(chName)}" checked>
@@ -1369,23 +1362,22 @@
 
       if (hasVerifiedMapping) {
         actionEl.innerHTML = `
-          <div class="d-flex justify-content-between align-items-center mt-3">
-            <span class="small text-muted">Kênh đã được xác thực bằng SDK của hãng và sẵn sàng thêm vào Cambida.</span>
-            <button id="btnAddSelectedChannels" class="btn btn-success btn-sm d-inline-flex align-items-center" type="button">${ICONS.plus}<span>Thêm các kênh đã chọn vào danh sách</span></button>
+          <div class="d-flex justify-content-end align-items-center mt-3">
+            <button id="btnAddSelectedChannels" class="btn btn-success btn-sm d-inline-flex align-items-center" type="button">${ICONS.plus}<span>Thêm kênh đã chọn</span></button>
           </div>`;
       } else {
         actionEl.innerHTML = `
           <div class="alert alert-warning py-2 mt-2 mb-0 small">
-            <strong>Chưa hỗ trợ cấu hình stream SDK:</strong> Giao thức '${esc(vendor)}' chưa có cấu hình stream thực tế dùng được trong hệ thống hiện tại. Không tự tạo cấu hình giả và không thêm vào danh sách.
+            Chưa hỗ trợ thêm tự động cho giao thức '${esc(vendor)}'.
           </div>`;
       }
 
     } catch (err) {
       noticeEl.className = 'mt-3 alert alert-danger py-2 small';
-      noticeEl.textContent = `Lỗi mạng khi kết nối probe: ${esc(err.message)}. Không thể xác định kênh.`;
+      noticeEl.textContent = `Lỗi kết nối: ${esc(err.message)}`;
     } finally {
       probeBtn.disabled = false;
-      probeBtn.innerHTML = `${ICONS.zap}<span>Kết nối & Kiểm tra Kênh</span>`;
+      probeBtn.innerHTML = `${ICONS.zap}<span>Kiểm tra kênh</span>`;
     }
   }
   $('btnProbeCamera')?.addEventListener('click', probeCamera);
@@ -1403,7 +1395,7 @@
 
     const checkedBoxes = [...document.querySelectorAll('.probe-channel-cb:checked')];
     if (!checkedBoxes.length) {
-      alert('Vui lòng tích chọn ít nhất một kênh để thêm.');
+      alert('Chọn ít nhất 1 kênh.');
       return;
     }
 
@@ -1451,7 +1443,7 @@
     });
 
     if (!addedCount) {
-      notice("Không có kênh mới hợp lệ: các kênh đã chọn có thể đã tồn tại.", false);
+      notice("Các kênh đã chọn đều đã tồn tại.", false);
       return;
     }
     renderCameras();
@@ -1461,7 +1453,7 @@
     $('probeNotice').className = 'mt-3 d-none';
     activeProbeData = null;
 
-    notice(`Đã thêm ${addedCount} kênh vào danh sách cameraDrafts. Nhấn "Lưu Cấu hình" ở cuối trang để lưu vĩnh viễn vào hệ thống.`, true);
+    notice(`Đã thêm ${addedCount} kênh. Bấm "Lưu cấu hình" để lưu.`, true);
   });
 
   function addCameraWithSource(source) {
@@ -1476,7 +1468,7 @@
     cameraDrafts.push(camera);
     renderCameras();
     renderQrs(tablesForCameras(cameraDrafts));
-    notice(`Đã thêm Camera ${number} vào bản nháp. Nhấn "Lưu Cấu hình" để lưu lại.`, true);
+    notice(`Đã thêm Camera ${number}. Bấm "Lưu cấu hình" để lưu.`, true);
   }
   $('addLocalCamera')?.addEventListener('click', () => addCameraWithSource('local'));
   $('addNvrCamera')?.addEventListener('click', () => addCameraWithSource('nvr'));
@@ -1511,7 +1503,7 @@
     if (!button) return;
     cameraDrafts=cameraValues();
     const index=Number(button.dataset.index);
-    if (confirm(`Xóa Camera ${index+1}? QR của camera này cũng sẽ bị xóa khi lưu.`)) {
+    if (confirm(`Xóa Camera ${index+1}?`)) {
       const removedId=index+1;
       currentConfig.tables=(currentConfig.tables||[]).filter(table => Number(table.camera_id)!==removedId).map(table => Number(table.camera_id)>removedId ? {...table,camera_id:Number(table.camera_id)-1} : table);
       cameraDrafts.splice(index,1);
@@ -1651,10 +1643,10 @@
       if (data.version && $('appVersionBadge')) $('appVersionBadge').textContent = 'v' + data.version;
       $('healthSummary').innerHTML = [
         ['Phiên bản', data.version || '2.2.0'],
-        ['Dung lượng Video', `${data.video_used_gb || 0}/${data.video_limit_gb || 0} GB`],
-        ['Trống ổ D', `${data.disk_free_gb || 0} GB`],
-        ['File tạm (orphans)', data.orphan_part_files || 0],
-        ['MP4 lỗi', data.video_counts?.corrupt || 0]
+        ['Dung lượng', `${data.video_used_gb || 0}/${data.video_limit_gb || 0} GB`],
+        ['Ổ D trống', `${data.disk_free_gb || 0} GB`],
+        ['File tạm', data.orphan_part_files || 0],
+        ['Video lỗi', data.video_counts?.corrupt || 0]
       ].map(([label, value]) => `
         <div class="col-6 col-md">
           <div class="kpi-metric-box">
@@ -1668,8 +1660,8 @@
         const backup = nvr && Boolean(cam.backup_local);
         const ok = cam.worker_alive && cam.ffmpeg_running;
         const healthy = nvr ? (!backup || ok) : ok;
-        const status = nvr ? (backup ? (ok ? 'NVR + dự phòng đang ghi' : esc(cam.last_error || 'Mất worker dự phòng')) : 'NVR-only') : (ok ? 'Đang ghi hình tốt' : esc(cam.last_error || 'Mất worker'));
-        const detail = nvr ? (backup ? 'nguồn NVR · có ghi dự phòng Local' : 'nguồn NVR · không ghi Local') : `${cam.gaps_24h || 0} khoảng trống/24h`;
+        const status = nvr ? (backup ? (ok ? 'NVR + Local' : esc(cam.last_error || 'Lỗi ghi Local')) : 'Chỉ NVR') : (ok ? 'Đang ghi' : esc(cam.last_error || 'Ngừng ghi'));
+        const detail = nvr ? (backup ? 'NVR + Local' : 'Chỉ NVR') : `${cam.gaps_24h || 0} gián đoạn/24h`;
         return `
           <div class="list-group-item d-flex justify-content-between align-items-center py-2" style="background:var(--card-bg); border-color:var(--border);">
             <span><strong>${esc(cam.name)}</strong> <small class="muted">· ${detail}</small></span>
@@ -1727,14 +1719,14 @@
   });
 
   async function triggerServerRestart() {
-    if (!confirm('Khởi động lại Server để cập nhật cài đặt mới?')) return;
-    notice('Đang gửi lệnh khởi động lại Server...', true);
+    if (!confirm('Khởi động lại máy chủ?')) return;
+    notice('Đang khởi động lại...', true);
     try {
       const response = await fetch('/api/admin/restart', {method: 'POST'});
       const data = await response.json();
-      notice(data.message || 'Hệ thống đang khởi động lại. Vui lòng đợi...', true);
+      notice(data.message || 'Đang khởi động lại...', true);
     } catch (_) {
-      notice('Đã gửi lệnh khởi động lại Server...', true);
+      notice('Đang khởi động lại...', true);
     }
     let retries = 0;
     const pollInterval = setInterval(async () => {
@@ -1743,14 +1735,14 @@
         const res = await fetch('/api/status', {cache: 'no-store'});
         if (res.ok) {
           clearInterval(pollInterval);
-          notice('Server đã khởi động lại thành công!', true);
+          notice('Đã khởi động lại xong.', true);
           loadHealth();
           loadConfig().catch(() => {});
         }
       } catch (_) {
         if (retries > 30) {
           clearInterval(pollInterval);
-          notice('Server đang khởi động lại lâu hơn dự kiến. Vui lòng tải lại trang sau giây lát.', false);
+          notice('Khởi động lại lâu hơn dự kiến. Hãy tải lại trang.', false);
         }
       }
     }, 1500);
@@ -1801,14 +1793,13 @@
     if (!toggleBtn) return;
     if (pref === 'dark') {
       toggleBtn.innerHTML = `${ICONS.moon}<span>Tối</span>`;
-      toggleBtn.title = 'Giao diện: Tối (Bấm để chuyển sang Sáng)';
+      toggleBtn.title = 'Giao diện: Tối';
     } else if (pref === 'light') {
       toggleBtn.innerHTML = `${ICONS.sun}<span>Sáng</span>`;
-      toggleBtn.title = 'Giao diện: Sáng (Bấm để chuyển sang Tự động)';
+      toggleBtn.title = 'Giao diện: Sáng';
     } else {
       toggleBtn.innerHTML = `${ICONS.clock}<span>Tự động</span>`;
-      const currentModeName = isDark ? 'Tối' : 'Sáng';
-      toggleBtn.title = `Giao diện: Tự động theo giờ (06:00-18:00 Sáng, 18:00-06:00 Tối · Đang ${currentModeName}) (Bấm để chuyển sang Tối)`;
+      toggleBtn.title = 'Giao diện: Tự động';
     }
   }
 
@@ -1851,7 +1842,7 @@
 
     if (btn) btn.disabled = true;
     if (badge) { badge.className = 'badge rounded-pill bg-warning text-dark ms-2'; badge.innerText = 'Đang kiểm tra...'; }
-    if (navBadge) { navBadge.className = 'badge rounded-pill bg-warning text-dark ms-2'; navBadge.innerText = 'Cloudflare: Đang kiểm tra...'; }
+    if (navBadge) { navBadge.className = 'badge rounded-pill bg-warning text-dark ms-2'; navBadge.innerText = 'Tunnel: Đang kiểm tra'; }
 
     try {
       const url = forcePing ? '/api/admin/tunnel-check' : '/api/admin/tunnel-status';
@@ -1861,18 +1852,18 @@
 
       if (data && data.ok) {
         if (data.status === 'online') {
-          if (badge) { badge.className = 'badge rounded-pill bg-success ms-2'; badge.innerText = '🟢 Đã kết nối (Online)'; }
-          if (navBadge) { navBadge.className = 'badge rounded-pill bg-success ms-2'; navBadge.innerText = 'Cloudflare: 🟢 Online'; }
+          if (badge) { badge.className = 'badge rounded-pill bg-success ms-2'; badge.innerText = 'Online'; }
+          if (navBadge) { navBadge.className = 'badge rounded-pill bg-success ms-2'; navBadge.innerText = 'Tunnel: Online'; }
         } else if (data.status === 'connecting') {
-          if (badge) { badge.className = 'badge rounded-pill bg-warning text-dark ms-2'; badge.innerText = '🟡 Đang kết nối...'; }
-          if (navBadge) { navBadge.className = 'badge rounded-pill bg-warning text-dark ms-2'; navBadge.innerText = 'Cloudflare: 🟡 Đang kết nối'; }
+          if (badge) { badge.className = 'badge rounded-pill bg-warning text-dark ms-2'; badge.innerText = 'Đang kết nối'; }
+          if (navBadge) { navBadge.className = 'badge rounded-pill bg-warning text-dark ms-2'; navBadge.innerText = 'Tunnel: Đang kết nối'; }
         } else if (data.status === 'waiting') {
           const code = data.pairing_code ? (' · Mã ' + data.pairing_code) : '';
-          if (badge) { badge.className = 'badge rounded-pill bg-warning text-dark ms-2'; badge.innerText = '🟡 Chờ gán máy' + code; }
-          if (navBadge) { navBadge.className = 'badge rounded-pill bg-warning text-dark ms-2'; navBadge.innerText = 'Cloudflare: 🟡 Chờ gán'; }
+          if (badge) { badge.className = 'badge rounded-pill bg-warning text-dark ms-2'; badge.innerText = 'Chờ gán' + code; }
+          if (navBadge) { navBadge.className = 'badge rounded-pill bg-warning text-dark ms-2'; navBadge.innerText = 'Tunnel: Chờ gán'; }
         } else {
-          if (badge) { badge.className = 'badge rounded-pill bg-danger ms-2'; badge.innerText = '🔴 Chưa kết nối (Offline)'; }
-          if (navBadge) { navBadge.className = 'badge rounded-pill bg-danger ms-2'; navBadge.innerText = 'Cloudflare: 🔴 Offline'; }
+          if (badge) { badge.className = 'badge rounded-pill bg-danger ms-2'; badge.innerText = 'Offline'; }
+          if (navBadge) { navBadge.className = 'badge rounded-pill bg-danger ms-2'; navBadge.innerText = 'Tunnel: Offline'; }
         }
 
         if (detail) detail.innerText = data.message || '';
@@ -1887,8 +1878,8 @@
         }
       }
     } catch (e) {
-      if (badge) { badge.className = 'badge rounded-pill bg-danger ms-2'; badge.innerText = '🔴 Lỗi kiểm tra'; }
-      if (navBadge) { navBadge.className = 'badge rounded-pill bg-danger ms-2'; navBadge.innerText = 'Cloudflare: 🔴 Lỗi'; }
+      if (badge) { badge.className = 'badge rounded-pill bg-danger ms-2'; badge.innerText = 'Lỗi'; }
+      if (navBadge) { navBadge.className = 'badge rounded-pill bg-danger ms-2'; navBadge.innerText = 'Tunnel: Lỗi'; }
     } finally {
       if (btn) btn.disabled = false;
     }
