@@ -1978,7 +1978,7 @@
   const MIN_MERGE_MS = MIN_MERGE_SECONDS * 1000;
   const MAX_MERGE_MINUTES = Number({{ max_merge_minutes|int }});
   const MAX_MERGE_SECONDS = Math.max(MIN_MERGE_SECONDS, MAX_MERGE_MINUTES * 60);
-  const DEFAULT_CLIP_MINUTES = Math.max(2, Math.min(30, MAX_MERGE_MINUTES));
+  const DEFAULT_CLIP_MINUTES = 2;
   const DEFAULT_CLIP_SECONDS = Math.max(MIN_MERGE_SECONDS, Math.min(DEFAULT_CLIP_MINUTES * 60, MAX_MERGE_SECONDS));
   const COVERAGE_JITTER_MS = 2000;
   const $ = (id) => document.getElementById(id);
@@ -3085,7 +3085,7 @@
   function setTimelineZoom(context,delta){
     const state=timelineStates[context],viewport=$(state.viewportId);
     if(!state||!viewport)return;
-    const next=delta>0?Math.min(288,+(state.zoom*1.5).toFixed(2)):Math.max(1,+(state.zoom/1.5).toFixed(2));
+    const next=delta>0?Math.min(1440,+(state.zoom*1.5).toFixed(2)):Math.max(1,+(state.zoom/1.5).toFixed(2));
     if(next===state.zoom)return;
     state.zoom=next;
     renderTimeline(context,state.progress);
@@ -3104,12 +3104,8 @@
 
   function configureClipRange(targetDate=null){
     const day=getTimelineDayBounds(), maxEndMs=getMaxClipEndTime(day), focus=parseDate(targetDate)||getTimelineDateAtProgress(timelineStates.replay.progress), defaultMs=Math.max(MIN_MERGE_MS, DEFAULT_CLIP_SECONDS*1000);
-    let endMs = Math.min(maxEndMs, focus.getTime() + defaultMs);
+    let endMs = clamp(focus.getTime(), day.start.getTime()+MIN_MERGE_MS, maxEndMs);
     let startMs = Math.max(day.start.getTime(), endMs - defaultMs);
-    if(focus.getTime() <= maxEndMs - MIN_MERGE_MS){
-      startMs = clamp(focus.getTime(), day.start.getTime(), maxEndMs - MIN_MERGE_MS);
-      endMs = Math.min(maxEndMs, startMs + defaultMs);
-    }
     if(endMs - startMs < MIN_MERGE_MS){
       endMs = Math.min(maxEndMs, startMs + MIN_MERGE_MS);
       startMs = Math.max(day.start.getTime(), endMs - MIN_MERGE_MS);
@@ -3304,7 +3300,11 @@
         return;
       }
     }
-    const targetDate=getTimelineDateAtProgress(timelineStates.replay.progress);
+    const focusDate=isScreenLive("replay")?new Date():getTimelineDateAtProgress(timelineStates.replay.progress);
+    configureClipRange(focusDate);
+    const targetDate=new Date(clipStartAt);
+    const cutMatch=findVideoAtDate(targetDate);
+    if(cutMatch.video){currentVideo=cutMatch.video;currentVideoIndex=cutMatch.index;}
     setScreenLive("replay",false);
     setScreenLive("cut",false);
     $("replayScreen").hidden=true;
@@ -3327,12 +3327,13 @@
       else cp.addEventListener("loadedmetadata",applyCut,{once:true});
       cp.addEventListener("canplay",applyCut,{once:true});
     }
-    configureClipRange(targetDate);
-    timelineStates.cut.zoom = 48 / 1;
+    // Four visible minutes leave room to drag both ends of the two-minute cut.
+    timelineStates.cut.zoom = 48 * 60 / 4;
+    const clipMidpoint=new Date((clipStartAt.getTime()+clipEndAt.getTime())/2);
     requestAnimationFrame(()=>{
       renderTimelineCoverage("cutFilmstrip");
       updateRuler("cutRuler");
-      renderTimeline("cut",getTimelineProgressForDate(targetDate));
+      renderTimeline("cut",getTimelineProgressForDate(clipMidpoint));
       updateClipVisual();
       if(currentVideo)syncPlayerUi($("cutPlayer"),"cut",$("cutPlayerTime"));
     });
