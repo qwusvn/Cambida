@@ -3227,7 +3227,7 @@ def _is_direct_lan_request():
         return False
     try:
         ip_obj = ipaddress.ip_address(str(request.remote_addr or "").split("%", 1)[0])
-        return bool(ip_obj.is_private or ip_obj.is_loopback)
+        return bool(ip_obj.is_private or ip_obj.is_loopback or ip_obj in ipaddress.ip_network("100.64.0.0/10"))
     except ValueError:
         return False
 
@@ -5067,7 +5067,7 @@ def index():
 
 
 @app.route("/replay/cam<int:cam_id>")
-def replay_cam(cam_id, saved_clip=""):
+def replay_cam(cam_id, saved_clip="", start_cut=False):
     if not 1 <= cam_id <= len(CAMERA_LIST):
         return "Camera không tồn tại", 404
     if not is_admin() and is_camera_private(cam_id):
@@ -5091,6 +5091,7 @@ def replay_cam(cam_id, saved_clip=""):
         license_active=license_active,
         license_key=license_key,
         saved_clip=saved_clip,
+        start_cut=start_cut,
     )
 
 
@@ -5107,6 +5108,28 @@ def iphone_save_handoff(cam_id, filename):
     return redirect(public_base + target_path + "?" + urlencode({
         "lan_ticket": _mint_lan_handoff_ticket(target_path),
     }), code=302)
+
+
+@app.route("/iphone-cut/cam<int:cam_id>")
+def iphone_cut_handoff(cam_id):
+    if not _is_direct_lan_request():
+        return "Chỉ chuyển tiếp từ mạng nội bộ hoặc Tailscale.", 403
+    if not 1 <= cam_id <= len(CAMERA_LIST) or (not is_admin() and is_camera_private(cam_id)):
+        return "Camera không được phép truy cập.", 404
+    if not get_license_snapshot().get("active"):
+        return "Chưa kích hoạt quyền cắt video.", 403
+    public_base = get_public_base_url()
+    if not public_base or not public_base.startswith("https://") or not is_tunnel_online():
+        return "Tunnel chưa sẵn sàng. Hãy thử lại sau.", 503
+    target_path = f"/cut/cam{cam_id}"
+    return redirect(public_base + target_path + "?" + urlencode({
+        "lan_ticket": _mint_lan_handoff_ticket(target_path),
+    }), code=302)
+
+
+@app.route("/cut/cam<int:cam_id>")
+def cut_entry_page(cam_id):
+    return replay_cam(cam_id, start_cut=True)
 
 
 def _valid_saved_clip(cam_id, filename):

@@ -1960,6 +1960,7 @@
   const LICENSE_KEY = "{{ license_key }}";
   const CAMERA_MODE = "{{ camera_mode }}";
   const SAVED_CLIP = {{ saved_clip|default('')|tojson }};
+  const START_CUT = {{ 'true' if start_cut else 'false' }};
   const HAS_NVR = {{ 'true' if has_nvr else 'false' }};
   const CAMERA_ID = "{{ cam_id }}";
   const CAMERA_ASPECT_RATIO = "{{ camera_aspect_ratio or 'auto' }}";
@@ -3278,6 +3279,11 @@
   }
 
   function showCut(){
+    if(isIOSDevice() && location.protocol!=="https:"){
+      if(!LICENSE_ACTIVE){showLicenseModal();return;}
+      location.assign(`/iphone-cut/cam${encodeURIComponent(CAMERA_ID)}`);
+      return;
+    }
     resetIOSSharePreparation();
     if(mergeEventSource){
       try{mergeEventSource.close();}catch(_){}
@@ -3681,8 +3687,14 @@
         showDone("ready");
       }
     }else{
-      setScreenLive("replay",true);
+      setScreenLive("replay",!START_CUT);
       fetchVideos();
+      if(START_CUT){
+        setScreenLive("replay",false);
+        let attempts=0;
+        const openCutWhenListed=()=>{if(visibleVideos.length){showCut();return;}if(!$("watchError").hidden||++attempts>=200)return;setTimeout(openCutWhenListed,150);};
+        openCutWhenListed();
+      }
     }
 
     // Theme initialization & schedule check (Hoàng hôn / Bình minh)

@@ -112,6 +112,7 @@ function loadReplayScript(cameraMode = 'nvr', cameraAspectRatio = 'auto') {
     .replaceAll("{{ 'true' if has_nvr else 'false' }}", 'false')
     .replaceAll('{{ camera_mode }}', cameraMode)
     .replaceAll("{{ saved_clip|default('')|tojson }}", '""')
+    .replaceAll("{{ 'true' if start_cut else 'false' }}", 'false')
     .replaceAll('{{ cam_id }}', '1')
     .replaceAll("{{ camera_aspect_ratio or 'auto' }}", cameraAspectRatio)
     .replaceAll('{{ max_merge_minutes|int }}', '60');

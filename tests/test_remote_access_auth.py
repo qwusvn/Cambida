@@ -119,6 +119,19 @@ def test_ios_lan_stays_local_until_completed_clip_handoff(runtime, client, monke
         follow_redirects=False,
     )
     assert local.status_code == 200
+    cut_handoff = client.get("/iphone-cut/cam1", base_url="http://100.100.1.2:8000",
+        environ_base={"REMOTE_ADDR": "100.90.1.5"})
+    assert cut_handoff.status_code == 302
+    cut_target = urlparse(cut_handoff.headers["Location"])
+    assert cut_target.path == "/cut/cam1"
+    cut_public = client.get(cut_target.path + "?" + cut_target.query,
+        base_url="https://shop.example.com", headers=remote_headers())
+    assert cut_public.status_code == 302
+    cut_page = client.get("/cut/cam1", base_url="https://shop.example.com", headers=remote_headers())
+    assert "const START_CUT = true;" in cut_page.get_data(as_text=True)
+    with client.session_transaction() as session:
+        session.clear()
+    client.delete_cookie(runtime.app.config.get("SESSION_COOKIE_NAME", "session"), domain="shop.example.com")
     handoff = client.get(
         "/iphone-save/cam1/" + filename,
         base_url="http://192.168.1.10:8000",
