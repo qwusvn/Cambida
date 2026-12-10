@@ -1959,6 +1959,7 @@
   const LICENSE_ACTIVE = {{ 'true' if license_active else 'false' }};
   const LICENSE_KEY = "{{ license_key }}";
   const CAMERA_MODE = "{{ camera_mode }}";
+  const SAVED_CLIP = {{ saved_clip|default('')|tojson }};
   const HAS_NVR = {{ 'true' if has_nvr else 'false' }};
   const CAMERA_ID = "{{ cam_id }}";
   const CAMERA_ASPECT_RATIO = "{{ camera_aspect_ratio or 'auto' }}";
@@ -1984,6 +1985,8 @@
   let clipStartAt = null, clipEndAt = null, mergeEventSource = null, timelineDrag = null;
   let lastMergedFilename = "", lastMergedDownloadUrl = "", lastMergedInlineUrl = "";
   let iosShareFile = null, iosSharePrepareToken = 0, iosShareController = null;
+  let iosShareInFlight = false;
+  let iosShareObjectUrl = null;
   let fetchSerial = 0, activeScreen = "replay", replayTitle = "";
 
   // ========================================================
@@ -2118,6 +2121,7 @@
       iosShareController = null;
     }
     iosShareFile = null;
+    if(iosShareObjectUrl){URL.revokeObjectURL(iosShareObjectUrl);iosShareObjectUrl=null;}
     const btn = $("iosSaveShareBtn"), fill = $("iosSaveShareFill"), txt = $("iosSaveShareText");
     if(btn){btn.disabled = false; btn.classList.remove("is-processing"); btn.style.display = "none";}
     if(fill) fill.style.width = "0%";
@@ -2167,7 +2171,8 @@
       const doneVideo = $("doneVideoPreview");
       if(doneVideo){
         try{
-          doneVideo.src = URL.createObjectURL(blob);
+          iosShareObjectUrl = URL.createObjectURL(blob);
+          doneVideo.src = iosShareObjectUrl;
           doneVideo.load();
         }catch(_){
           doneVideo.src = lastMergedInlineUrl;
@@ -2207,7 +2212,6 @@
   const gestureStates = new WeakMap();
 
   function getSelectedSource(){
-    if(HAS_NVR) return "all";
     const input = document.getElementById("selectedReplaySource");
     if(input && input.value) return input.value;
     return CAMERA_MODE === "nvr" ? "nvr" : "local";
@@ -3246,6 +3250,7 @@
     $("cutScreen").hidden=true;
     $("doneScreen").hidden=true;
     const donePreview=$("doneVideoPreview");
+    disposeHevc(donePreview);
     if(donePreview){
       try{donePreview.pause();donePreview.removeAttribute("src");donePreview.src="";donePreview.load();}catch(e){}
     }
@@ -3283,6 +3288,7 @@
       return;
     }
     const donePreview=$("doneVideoPreview");
+    disposeHevc(donePreview);
     if(donePreview){
       try{donePreview.pause();donePreview.removeAttribute("src");donePreview.src="";donePreview.load();}catch(e){}
     }
@@ -3342,6 +3348,8 @@
     if($("segmentedControl")) $("segmentedControl").hidden=true;
     updateModeBadge(false);
     activeScreen="done";
+    const doneTitle=$("doneTitle");
+    if(doneTitle)doneTitle.textContent=state==="preparing"?"Đang chuẩn bị video":state==="error"?"Chưa hoàn tất":"Đã cắt xong";
 
     const errBox=$("doneError");
     const videoWrap=$("doneVideoWrap");
@@ -3351,6 +3359,9 @@
     const canShare=canUseIOSFileShare();
     const shareBtn=$("iosSaveShareBtn");
     const dlBtn=$("mergedDownloadBtn");
+    if(state==="preparing"){
+      const preview=$("doneVideoPreview");if(preview){preview.pause();preview.removeAttribute("src");preview.load();}
+    }
 
     if(state==="error"){
       if(errBox){
@@ -3452,6 +3463,10 @@
         const file=data.slice(5).trim();
         mergeEventSource.close();
         mergeEventSource=null;
+        if(isIOSDevice() && location.protocol!=="https:"){
+          location.assign(`/iphone-save/cam${encodeURIComponent(CAMERA_ID)}/${encodeURIComponent(file)}`);
+          return;
+        }
         resetIOSSharePreparation();
         lastMergedFilename=file;
         lastMergedDownloadUrl=`/download/${encodeURIComponent(file)}`;
@@ -3459,8 +3474,7 @@
 
         const doneVideo=$("doneVideoPreview");
         if(doneVideo){
-          doneVideo.src=lastMergedInlineUrl;
-          doneVideo.load();
+          if(!isIOS || !canShare){doneVideo.src=lastMergedInlineUrl;doneVideo.load();}
         }
 
         const dlBtn=$("mergedDownloadBtn");
@@ -3478,9 +3492,8 @@
         if(isIOS && canShare){
           setShareButtonProgress(50);
           prepareIOSShareFile().then(ok=>{
-            setShareButtonReady();
-          }).catch(()=>{
-            setShareButtonReady();
+            if(ok){const title=$("doneTitle");if(title)title.textContent="Video đã sẵn sàng";}
+            else if(activeScreen==="done")showDone("error","Không chuẩn bị được file chia sẻ. Bạn có thể tải video về rồi thử lại.");
           });
         } else {
           showDone("ready");
@@ -3527,8 +3540,10 @@
     $("licenseModalBackdrop")?.addEventListener("click",hideLicenseModal);
 
     // iOS Save to Photos (Share API): file is prepared before the tap so Safari keeps user activation.
-    $("iosSaveShareBtn")?.addEventListener("click", () => {
-      if(!iosShareFile || !canUseIOSFileShare()) return;
+    $("iosSaveShareBtn")?.addEventListener("click", () => sharePreparedVideo());
+  });
+  function sharePreparedVideo(){
+      if(iosShareInFlight || !iosShareFile || !canUseIOSFileShare()) return;
       if(lastMergedFilename){
         fetch('/api/log-download', {
           method: 'POST',
@@ -3543,26 +3558,25 @@
         }
         if(txt) txt.textContent = "Đang mở...";
         if(btn) btn.disabled = true;
+        iosShareInFlight = true;
         const shareResult = navigator.share({files:[iosShareFile]});
-        if(btn) btn.disabled = false;
-        if(txt) txt.textContent = "Lưu và chia sẻ";
-        if(shareResult && typeof shareResult.catch === "function"){
-          shareResult.catch(err => {
-            if(err && err.name === "AbortError") return;
+        Promise.resolve(shareResult).then(()=>{
+          if(txt)txt.textContent="Lưu và chia sẻ";
+        },err => {
+            if(err && err.name === "AbortError"){if(txt)txt.textContent="Lưu và chia sẻ";return;}
             console.warn("Không mở được iOS Share Sheet:", err);
-            if(txt){
-              txt.textContent = "Không mở được";
-              setTimeout(()=>{ if(txt) txt.textContent = "Lưu và chia sẻ"; }, 2200);
-            }
-          });
-        }
+            if(txt)txt.textContent="Chia sẻ lỗi — bấm để thử lại";
+        }).finally(()=>{iosShareInFlight=false;if(btn)btn.disabled=false;});
       } catch (err) {
+        iosShareInFlight = false;
         console.warn("Lưu video qua iOS Share thất bại:", err);
         if(btn) btn.disabled = false;
         if(txt) txt.textContent = "Không mở được";
         setTimeout(()=>{ if(txt) txt.textContent = "Lưu và chia sẻ"; }, 2200);
       }
-    });
+  }
+
+  document.addEventListener("DOMContentLoaded",()=>{
 
     // Segmented control tabs
     $("tabLive")?.addEventListener("click",()=>setScreenLive("replay",true));
@@ -3654,9 +3668,22 @@
     // Ticker for overlay timestamps
     setInterval(updateLiveTimestampTicker, 1000);
 
-    // Initial state: start in Live mode
-    setScreenLive("replay",true);
-    fetchVideos();
+    // A LAN cut resumes on HTTPS only for saving the exact completed clip.
+    if(SAVED_CLIP){
+      lastMergedFilename=SAVED_CLIP;
+      lastMergedInlineUrl=`/video/${encodeURIComponent(SAVED_CLIP)}`;
+      lastMergedDownloadUrl=`/download/${encodeURIComponent(SAVED_CLIP)}`;
+      showDone("preparing");
+      if(isIOSDevice()&&canUseIOSFileShare()){
+        prepareIOSShareFile().then(ok=>{if(ok){const title=$("doneTitle");if(title)title.textContent="Video đã sẵn sàng";}else showDone("error","Không chuẩn bị được file chia sẻ.");});
+      }else{
+        const video=$("doneVideoPreview");if(video){video.src=lastMergedInlineUrl;video.load();}
+        showDone("ready");
+      }
+    }else{
+      setScreenLive("replay",true);
+      fetchVideos();
+    }
 
     // Theme initialization & schedule check (Hoàng hôn / Bình minh)
     applyTheme();

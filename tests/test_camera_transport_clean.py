@@ -14,6 +14,15 @@ SPEC.loader.exec_module(APP)
 
 
 class CameraTransportCleanTests(unittest.TestCase):
+    def test_local_camera_ip_does_not_enable_nvr_fallback(self):
+        self.assertFalse(APP.camera_has_nvr({
+            "playback_source": "local", "ip": "192.0.2.10", "user": "admin",
+            "vendor": "dahua", "local_transport": "netsdk",
+        }))
+        self.assertTrue(APP.camera_has_nvr({
+            "playback_source": "nvr", "host": "192.0.2.11", "user": "admin",
+        }))
+
     def setUp(self):
         self.client = APP.app.test_client()
         self.old_config = APP.CONFIG

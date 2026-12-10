@@ -111,12 +111,40 @@ function loadReplayScript(cameraMode = 'nvr', cameraAspectRatio = 'auto') {
     .replaceAll('{{ license_key }}', 'TEST-KEY')
     .replaceAll("{{ 'true' if has_nvr else 'false' }}", 'false')
     .replaceAll('{{ camera_mode }}', cameraMode)
+    .replaceAll("{{ saved_clip|default('')|tojson }}", '""')
     .replaceAll('{{ cam_id }}', '1')
     .replaceAll("{{ camera_aspect_ratio or 'auto' }}", cameraAspectRatio)
     .replaceAll('{{ max_merge_minutes|int }}', '60');
   new vm.Script(source, { filename: 'index.html' }).runInContext(context);
   return { context, elements, getTimer: () => timer };
 }
+
+test('share stays locked until the native sheet settles and cancellation is not an error', async () => {
+  const {context,elements}=loadReplayScript('local');
+  let finish,calls=0;
+  context.navigator={userActivation:{isActive:true},share:()=>{calls++;return new Promise(resolve=>{finish=resolve;});}};
+  context.canUseIOSFileShare=()=>true;
+  vm.runInContext('iosShareFile={name:"clip.mp4"};',context);
+  context.sharePreparedVideo();
+  context.sharePreparedVideo();
+  assert.equal(calls,1);
+  assert.equal(elements.get('iosSaveShareBtn').disabled,true);
+  finish();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(elements.get('iosSaveShareBtn').disabled,false);
+  context.navigator.share=()=>Promise.reject(Object.assign(new Error('cancel'),{name:'AbortError'}));
+  context.sharePreparedVideo();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(elements.get('iosSaveShareText').textContent,'Lưu và chia sẻ');
+});
+
+test('selected Local source is not replaced by an all-sources NVR search', () => {
+  const {context,elements}=loadReplayScript('local');
+  context.document.getElementById('selectedReplaySource').value='local';
+  assert.equal(context.getSelectedSource(),'local');
+  elements.get('selectedReplaySource').value='nvr';
+  assert.equal(context.getSelectedSource(),'nvr');
+});
 
 test('timeline coverage merges segmentation jitter but preserves real gaps', () => {
   const { context, elements } = loadReplayScript();

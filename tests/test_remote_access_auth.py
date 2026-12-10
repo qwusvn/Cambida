@@ -101,11 +101,15 @@ def test_remote_login_grants_viewer_session_not_admin(client):
     assert "/admin/login" in admin.headers["Location"]
 
 
-def test_ios_lan_redirect_uses_one_time_handoff(runtime, client, monkeypatch):
+def test_ios_lan_stays_local_until_completed_clip_handoff(runtime, client, monkeypatch, tmp_path):
     monkeypatch.setattr(runtime, "CAMERA_LIST", [{"name": "One"}])
     monkeypatch.setattr(runtime, "is_tunnel_online", lambda: True)
     monkeypatch.setattr(runtime, "get_public_base_url", lambda: "https://shop.example.com")
     monkeypatch.setattr(runtime, "is_camera_private", lambda cam_id: False)
+    monkeypatch.setattr(runtime, "get_license_snapshot", lambda: {"active": True})
+    monkeypatch.setattr(runtime, "VIDEO_DIR", str(tmp_path))
+    filename = "merge_cam1_abcdef12.mp4"
+    (tmp_path / filename).write_bytes(b"clip")
 
     local = client.get(
         "/replay/cam1?source=qr",
@@ -114,12 +118,23 @@ def test_ios_lan_redirect_uses_one_time_handoff(runtime, client, monkeypatch):
         environ_base={"REMOTE_ADDR": "192.168.1.50"},
         follow_redirects=False,
     )
-    assert local.status_code == 302
-    redirect_url = urlparse(local.headers["Location"])
+    assert local.status_code == 200
+    handoff = client.get(
+        "/iphone-save/cam1/" + filename,
+        base_url="http://192.168.1.10:8000",
+        environ_base={"REMOTE_ADDR": "192.168.1.50"},
+    )
+    assert handoff.status_code == 302
+    missing = client.get("/iphone-save/cam1/merge_cam1_missing.mp4",
+        base_url="http://192.168.1.10:8000", environ_base={"REMOTE_ADDR": "192.168.1.50"})
+    assert missing.status_code == 404
+    wrong_camera = client.get("/iphone-save/cam1/merge_cam2_abcdef12.mp4",
+        base_url="http://192.168.1.10:8000", environ_base={"REMOTE_ADDR": "192.168.1.50"})
+    assert wrong_camera.status_code == 404
+    redirect_url = urlparse(handoff.headers["Location"])
     assert redirect_url.scheme == "https"
     assert redirect_url.netloc == "shop.example.com"
     query = parse_qs(redirect_url.query)
-    assert query["source"] == ["qr"]
     assert len(query["lan_ticket"]) == 1
 
     public = client.get(
@@ -130,7 +145,10 @@ def test_ios_lan_redirect_uses_one_time_handoff(runtime, client, monkeypatch):
     )
     assert public.status_code == 302
     assert "lan_ticket" not in public.headers["Location"]
-    assert public.headers["Location"].startswith("/replay/cam1")
+    assert public.headers["Location"].startswith("/save/cam1/" + filename)
+    save_page = client.get(public.headers["Location"], base_url="https://shop.example.com", headers=remote_headers())
+    assert save_page.status_code == 200
+    assert ('const SAVED_CLIP = "' + filename + '";') in save_page.get_data(as_text=True)
 
     allowed = client.get(
         "/",

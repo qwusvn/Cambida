@@ -1285,8 +1285,31 @@ def get_playback_source_config(source=None):
     }
 
 
+def _apple_hevc_tag(command, source):
+    """Retag HEVC stream-copy MP4s for Apple; never label AVC as HEVC."""
+    try:
+        with open(source, "rb") as stream:
+            stream.seek(0, os.SEEK_END)
+            size = stream.tell()
+            stream.seek(0)
+            head = stream.read(min(size, 1024 * 1024))
+            stream.seek(max(0, size - 1024 * 1024))
+            tail = stream.read(1024 * 1024)
+        data = head + tail
+        if b"hvcC" in data and (b"hev1" in data or b"hvc1" in data):
+            return command[:-1] + ["-tag:v", "hvc1", command[-1]]
+    except OSError:
+        pass
+    return command
+
+
 def camera_has_nvr(camera):
     if not isinstance(camera, dict):
+        return False
+    # A Local camera's own IP/user are not an NVR configuration.
+    if str(camera.get("playback_source", "local")).strip().lower() != "nvr" and not (
+        isinstance(camera.get("nvr"), dict) and camera["nvr"].get("host")
+    ) and not camera.get("host"):
         return False
     rec = get_camera_recorder_config(camera)
     return bool(rec.get("host") and rec.get("username"))
@@ -5044,24 +5067,11 @@ def index():
 
 
 @app.route("/replay/cam<int:cam_id>")
-def replay_cam(cam_id):
+def replay_cam(cam_id, saved_clip=""):
     if not 1 <= cam_id <= len(CAMERA_LIST):
         return "Camera không tồn tại", 404
     if not is_admin() and is_camera_private(cam_id):
         return "Bàn này đang bật chế độ riêng tư hoặc tạm ngưng.", 403
-    public_base = get_public_base_url()
-    if public_base and is_tunnel_online():
-        ua = request.headers.get("User-Agent", "")
-        is_ios = bool(re.search(r"iPhone|iPad|iPod", ua, re.IGNORECASE))
-        if is_ios and _is_direct_lan_request():
-            pub_host = (urlparse(public_base).hostname or "").lower()
-            if _request_public_hostname() != pub_host:
-                target_path = f"/replay/cam{cam_id}"
-                query_pairs = list(request.args.items(multi=True))
-                query_pairs.append(("lan_ticket", _mint_lan_handoff_ticket(target_path)))
-                target_query = urlencode(query_pairs)
-                target = f"{public_base}{target_path}" + (f"?{target_query}" if target_query else "")
-                return redirect(target, code=302)
     cam = CAMERA_LIST[cam_id - 1]
     has_nvr = camera_has_nvr(cam)
     mode = _timeline_playback_mode(cam_id)
@@ -5080,7 +5090,39 @@ def replay_cam(cam_id):
         max_merge_minutes=MAX_MERGE_MINUTES,
         license_active=license_active,
         license_key=license_key,
+        saved_clip=saved_clip,
     )
+
+
+@app.route("/iphone-save/cam<int:cam_id>/<filename>")
+def iphone_save_handoff(cam_id, filename):
+    if not _is_direct_lan_request():
+        return "Chỉ chuyển tiếp từ mạng nội bộ.", 403
+    if not _valid_saved_clip(cam_id, filename):
+        return "Video không tồn tại hoặc không được phép truy cập.", 404
+    public_base = get_public_base_url()
+    if not public_base or not public_base.startswith("https://") or not is_tunnel_online():
+        return "Tunnel chưa sẵn sàng. Hãy thử lại sau.", 503
+    target_path = f"/save/cam{cam_id}/{quote(filename)}"
+    return redirect(public_base + target_path + "?" + urlencode({
+        "lan_ticket": _mint_lan_handoff_ticket(target_path),
+    }), code=302)
+
+
+def _valid_saved_clip(cam_id, filename):
+    if not 1 <= cam_id <= len(CAMERA_LIST) or (not is_admin() and is_camera_private(cam_id)):
+        return False
+    if not re.fullmatch(rf"(?:merge|cut)_cam{cam_id}_[A-Za-z0-9_-]+[.]mp4", filename):
+        return False
+    path = safe_video_path(filename)
+    return bool(path and os.path.isfile(path) and get_license_snapshot().get("active"))
+
+
+@app.route("/save/cam<int:cam_id>/<filename>")
+def saved_clip_page(cam_id, filename):
+    if not _valid_saved_clip(cam_id, filename):
+        return "Video không tồn tại hoặc không được phép truy cập.", 404
+    return replay_cam(cam_id, saved_clip=filename)
 
 
 @app.route("/live")
@@ -7452,6 +7494,7 @@ def merge_video():
                         "-nostats",
                         part_path,
                     ]
+                    cmd = _apple_hevc_tag(cmd, piece["path"])
                     process = subprocess.Popen(
                         cmd,
                         stdout=subprocess.PIPE,
@@ -7510,6 +7553,7 @@ def merge_video():
                             "-nostats",
                             part_path,
                         ]
+                        cmd_an = _apple_hevc_tag(cmd_an, piece["path"])
                         process = subprocess.Popen(
                             cmd_an,
                             stdout=subprocess.PIPE,
@@ -7582,6 +7626,7 @@ def merge_video():
                         "+faststart",
                         output_path,
                     ]
+                    concat_cmd = _apple_hevc_tag(concat_cmd, part_paths[0])
                     result = subprocess.run(
                         concat_cmd,
                         stdout=subprocess.PIPE,
@@ -7608,6 +7653,7 @@ def merge_video():
                             "+faststart",
                             output_path,
                         ]
+                        concat_cmd_an = _apple_hevc_tag(concat_cmd_an, part_paths[0])
                         result = subprocess.run(
                             concat_cmd_an,
                             stdout=subprocess.PIPE,
