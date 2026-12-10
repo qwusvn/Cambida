@@ -1,7 +1,9 @@
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.error
 
 import controlhub_claim as CLAIM
 
@@ -209,6 +211,113 @@ class ControlHubClaimTests(unittest.TestCase):
             }), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "HTTPS"):
                 CLAIM.claim_once(base)
+
+    def test_missing_site_keeps_machine_registered_until_admin_assignment(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            config = {
+                "cloudflare_subdomain": "t2.example.com",
+                "controlhub_url": "https://central.example.com",
+                "server_port": 8000,
+                "keep": True,
+            }
+            (base / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            calls = []
+            assigned = False
+
+            def opener(req, timeout=0):
+                body = json.loads(req.data.decode("utf-8"))
+                calls.append((req.full_url, body))
+                if req.full_url.endswith("/claim-by-subdomain"):
+                    raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {},
+                        io.BytesIO(json.dumps({"error": "Không tìm thấy subdomain đã đăng ký."}).encode("utf-8")))
+                self.assertTrue(req.full_url.endswith("/register-client"))
+                if not assigned:
+                    return _Response({"status": "waiting_assignment", "pairing_code": "A1B2C3D4"})
+                return _Response({
+                    "status": "assigned", "subdomain": "t2.example.com",
+                    "public_base_url": "https://t2.example.com", "tunnel_token": "assigned-token",
+                })
+
+            first = CLAIM.claim_once(base, opener=opener)
+            second = CLAIM.claim_once(base, opener=opener)
+            self.assertEqual(first["status"], "waiting-assignment")
+            self.assertEqual(second["pairing_code"], "A1B2C3D4")
+            self.assertFalse((base / CLAIM.TOKEN_FILE).exists())
+            self.assertEqual(json.loads((base / "config.json").read_text(encoding="utf-8")), config)
+            registrations = [body for url, body in calls if url.endswith("/register-client")]
+            self.assertEqual(registrations[0]["machine_id"], registrations[1]["machine_id"])
+            self.assertEqual(registrations[0]["client_secret"], registrations[1]["client_secret"])
+            assigned = True
+            result = CLAIM.claim_once(base, opener=opener)
+            self.assertTrue(result["claimed"])
+            saved = json.loads((base / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["cloudflare_bound_subdomain"], "t2.example.com")
+            self.assertEqual(saved["cloudflare_bound_port"], 8000)
+            self.assertTrue(saved["keep"])
+            self.assertEqual((base / CLAIM.TOKEN_FILE).read_text().strip(), "assigned-token")
+            CLAIM.claim_once(base, opener=lambda *a, **k: self.fail("must reuse bound token"))
+
+    def test_claim_http_errors_other_than_missing_site_do_not_register(self):
+        for status in (400, 401, 403, 409, 429, 500, 503):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as td:
+                base = Path(td)
+                (base / "config.json").write_text(json.dumps({
+                    "cloudflare_subdomain": "t2.example.com",
+                }), encoding="utf-8")
+                calls = []
+
+                def opener(req, timeout=0):
+                    calls.append(req.full_url)
+                    raise urllib.error.HTTPError(req.full_url, status, "Failed", {}, io.BytesIO(b'{}'))
+
+                with self.assertRaises(CLAIM.ControlHubHTTPError) as ctx:
+                    CLAIM.claim_once(base, opener=opener)
+                self.assertEqual(ctx.exception.status, status)
+                self.assertEqual(len(calls), 1)
+                self.assertFalse((base / CLAIM.CLIENT_SECRET_FILE).exists())
+
+    def test_fallback_rejects_assignment_to_another_subdomain(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            config = {"cloudflare_subdomain": "t2.example.com"}
+            (base / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            (base / CLAIM.TOKEN_FILE).write_text("old-token", encoding="utf-8")
+
+            def opener(req, timeout=0):
+                if req.full_url.endswith("/claim-by-subdomain"):
+                    raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b'{}'))
+                return _Response({
+                    "status": "assigned", "subdomain": "other.example.com",
+                    "public_base_url": "https://other.example.com", "tunnel_token": "other-token",
+                })
+
+            with self.assertRaisesRegex(RuntimeError, "không khớp"):
+                CLAIM.claim_once(base, opener=opener)
+            self.assertEqual(json.loads((base / "config.json").read_text()), config)
+            self.assertEqual((base / CLAIM.TOKEN_FILE).read_text(), "old-token")
+
+    def test_transport_and_malformed_claim_responses_do_not_register(self):
+        for failure in ("network", "malformed"):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as td:
+                base = Path(td)
+                (base / "config.json").write_text(json.dumps({
+                    "cloudflare_subdomain": "t2.example.com",
+                }), encoding="utf-8")
+                calls = []
+
+                def opener(req, timeout=0):
+                    calls.append(req.full_url)
+                    if failure == "network":
+                        raise urllib.error.URLError("unreachable")
+                    response = _Response({})
+                    response.payload = b"not json"
+                    return response
+
+                with self.assertRaises(RuntimeError):
+                    CLAIM.claim_once(base, opener=opener)
+                self.assertEqual(len(calls), 1)
+                self.assertFalse((base / CLAIM.CLIENT_SECRET_FILE).exists())
 
 
 if __name__ == "__main__":

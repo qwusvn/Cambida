@@ -3,7 +3,9 @@
 Cambida 2.3+ normally needs only a Cloudflare subdomain entered in config.json.
 On startup it asks ControlHub for the Tunnel Token assigned to that registered
 subdomain, binding the site to the first installation machine. Legacy one-time
-bootstrap packages remain supported for upgrades from older releases.
+bootstrap packages remain supported for upgrades from older releases. If the
+requested subdomain has not been created yet, keep registering the installation
+so an administrator can assign it without the client getting stuck in claim.
 """
 from __future__ import annotations
 
@@ -122,6 +124,14 @@ def normalize_subdomain(value: str) -> str:
     return raw
 
 
+class ControlHubHTTPError(RuntimeError):
+    """Preserve the HTTP status without exposing request credentials."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+
+
 def _response_json(request, timeout: float, opener):
     open_fn = opener or urllib.request.urlopen
     try:
@@ -136,7 +146,7 @@ def _response_json(request, timeout: float, opener):
             detail = json.loads(exc.read().decode("utf-8", "replace")).get("error")
         except Exception:
             detail = None
-        raise RuntimeError(detail or f"ControlHub HTTP {exc.code}") from None
+        raise ControlHubHTTPError(exc.code, detail or f"ControlHub HTTP {exc.code}") from None
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Không kết nối được ControlHub: {exc.reason}") from None
     try:
@@ -251,6 +261,9 @@ def _register_client(base: Path, cfg: dict, timeout: float, opener) -> dict:
     parsed_public = urllib.parse.urlparse(public_url)
     if not subdomain:
         raise RuntimeError("ControlHub không trả subdomain đã gán.")
+    requested_subdomain = normalize_subdomain(cfg.get("cloudflare_subdomain"))
+    if requested_subdomain and subdomain != requested_subdomain:
+        raise RuntimeError("Subdomain ControlHub đã gán không khớp subdomain đã cấu hình; cần quản trị viên kiểm tra lại gán máy.")
     if parsed_public.scheme != "https" or (parsed_public.hostname or "").lower() != subdomain:
         raise RuntimeError("ControlHub trả public_base_url không khớp subdomain đã gán.")
     if not tunnel_token:
@@ -326,7 +339,14 @@ def _claim_legacy_bootstrap(base: Path, timeout: float, opener) -> dict:
 def claim_once(base_dir: str | os.PathLike | None = None, timeout: float = 12.0, opener=None) -> dict:
     base = Path(base_dir or Path(__file__).resolve().parent).resolve()
     cfg = _read_json(base / CONFIG_FILE)
-    subdomain_result = _claim_by_subdomain(base, cfg, timeout, opener)
+    try:
+        subdomain_result = _claim_by_subdomain(base, cfg, timeout, opener)
+    except ControlHubHTTPError as exc:
+        if exc.status != 404:
+            raise
+        # A missing site must not disable authenticated machine registration.
+        # Other HTTP failures (auth, conflicts, server errors) remain failures.
+        subdomain_result = _register_client(base, cfg, timeout, opener)
     if subdomain_result.get("status") != "no-subdomain":
         result = subdomain_result
     elif (base / BOOTSTRAP_FILE).is_file():
