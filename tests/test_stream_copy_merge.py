@@ -14,6 +14,32 @@ SPEC.loader.exec_module(APP)
 
 
 class TestStreamCopyMerge(unittest.TestCase):
+    def test_short_cut_requests_are_rejected_without_ffmpeg(self):
+        with patch("subprocess.run") as run, patch("subprocess.Popen") as popen:
+            for path in (
+                "/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:04:59",
+                "/cut?filename=cam1_test.mp4&start=0&duration=299",
+                "/cut_progress?filename=cam1_test.mp4&start=0&duration=299",
+            ):
+                self.assertEqual(self.client.get(path).status_code, 400)
+            run.assert_not_called()
+            popen.assert_not_called()
+
+    def test_merge_rejects_available_media_shorter_than_five_minutes(self):
+        filename = os.path.join(self.test_dir, "cam1_10-00-00_to_10-04-00_(21-09-2026).mp4")
+        with open(filename, "wb") as stream:
+            stream.write(b"short recording")
+        with patch.object(APP, "_timeline_playback_mode", return_value="local"), patch("subprocess.Popen") as popen:
+            response = self.client.get("/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:05:00")
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("ngắn hơn 5 phút", response.get_data(as_text=True))
+            popen.assert_not_called()
+        parts = [{"start": datetime.fromisoformat("2026-09-21T10:00:00"), "end": datetime.fromisoformat("2026-09-21T10:04:00")}]
+        with patch.object(APP, "_prepare_nvr_merge_parts", return_value=({}, parts, 60)), patch.object(APP, "_materialize_nvr_merge_part") as materialize:
+            response = APP._merge_nvr_response(1, parts[0]["start"], datetime.fromisoformat("2026-09-21T10:05:00"))
+            self.assertEqual(response.status_code, 400)
+            materialize.assert_not_called()
+
     def setUp(self):
         self.client = APP.app.test_client()
         self.test_dir = tempfile.mkdtemp(prefix="test_cambida_stream_copy_")
@@ -105,15 +131,15 @@ class TestStreamCopyMerge(unittest.TestCase):
                 "reference": {},
                 "segment_start": datetime.fromisoformat("2026-09-21T10:00:00"),
                 "start": datetime.fromisoformat("2026-09-21T10:00:00"),
-                "end": datetime.fromisoformat("2026-09-21T10:01:00"),
+                "end": datetime.fromisoformat("2026-09-21T10:03:00"),
             },
             {
                 "vendor": "hikvision",
                 "token": "tok2",
                 "reference": {},
-                "segment_start": datetime.fromisoformat("2026-09-21T10:02:00"),
-                "start": datetime.fromisoformat("2026-09-21T10:02:00"),
-                "end": datetime.fromisoformat("2026-09-21T10:03:00"),
+                "segment_start": datetime.fromisoformat("2026-09-21T10:04:00"),
+                "start": datetime.fromisoformat("2026-09-21T10:04:00"),
+                "end": datetime.fromisoformat("2026-09-21T10:07:00"),
             },
         ]
         # missing_duration = 60s gap
@@ -122,7 +148,7 @@ class TestStreamCopyMerge(unittest.TestCase):
         def fake_materialize(part, nvr_cfg, target_path):
             with open(target_path, "wb") as f:
                 f.write(b"dummy_mp4_content")
-            return 60.0
+            return (part["end"]-part["start"]).total_seconds()
 
         def fake_run(cmd, **kwargs):
             out_file = cmd[-1]
@@ -138,7 +164,7 @@ class TestStreamCopyMerge(unittest.TestCase):
             res = APP._merge_nvr_response(
                 1,
                 datetime.fromisoformat("2026-09-21T10:00:00"),
-                datetime.fromisoformat("2026-09-21T10:03:00"),
+                datetime.fromisoformat("2026-09-21T10:07:00"),
             )
             events = "".join(chunk.decode("utf-8") if isinstance(chunk, bytes) else chunk for chunk in res.response)
 
@@ -159,8 +185,8 @@ class TestStreamCopyMerge(unittest.TestCase):
             self.assertNotIn("libx264", concat_cmd)
 
     def test_local_merge_route_stream_copy_and_cleanup(self):
-        f1 = os.path.join(self.test_dir, "cam1_10-00-00_to_10-01-00_(21-09-2026).mp4")
-        f2 = os.path.join(self.test_dir, "cam1_10-02-00_to_10-03-00_(21-09-2026).mp4")
+        f1 = os.path.join(self.test_dir, "cam1_10-00-00_to_10-03-00_(21-09-2026).mp4")
+        f2 = os.path.join(self.test_dir, "cam1_10-04-00_to_10-07-00_(21-09-2026).mp4")
         with open(f1, "wb") as f:
             f.write(b"seg1")
         with open(f2, "wb") as f:
@@ -198,7 +224,7 @@ class TestStreamCopyMerge(unittest.TestCase):
              patch("subprocess.run", side_effect=fake_run) as mock_run:
 
             resp = self.client.get(
-                "/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:03:00"
+                "/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:07:00"
             )
             self.assertEqual(resp.status_code, 200)
             data = resp.get_data(as_text=True)
@@ -236,7 +262,7 @@ class TestStreamCopyMerge(unittest.TestCase):
              patch("os.path.getsize", return_value=1024):
             mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
 
-            res = self.client.get(f"/cut?filename={os.path.basename(f)}&start=10.5&duration=20.0")
+            res = self.client.get(f"/cut?filename={os.path.basename(f)}&start=10.5&duration=300.0")
             self.assertEqual(res.status_code, 200)
             json_data = res.get_json()
             self.assertIn("output", json_data)
@@ -249,7 +275,7 @@ class TestStreamCopyMerge(unittest.TestCase):
             self.assertIn("-ss", cmd)
             self.assertEqual(cmd[cmd.index("-ss") + 1], "10.500")
             self.assertIn("-t", cmd)
-            self.assertEqual(cmd[cmd.index("-t") + 1], "20.000")
+            self.assertEqual(cmd[cmd.index("-t") + 1], "300.000")
 
         # Test /cut_progress endpoint
         class FakeCutPopen:
@@ -271,7 +297,7 @@ class TestStreamCopyMerge(unittest.TestCase):
                 pass
 
         with patch("subprocess.Popen", side_effect=FakeCutPopen):
-            res = self.client.get(f"/cut_progress?filename={os.path.basename(f)}&start=5.0&duration=15.0")
+            res = self.client.get(f"/cut_progress?filename={os.path.basename(f)}&start=5.0&duration=300.0")
             self.assertEqual(res.status_code, 200)
             sse_text = res.get_data(as_text=True)
             self.assertIn("data: 0\n\n", sse_text)
@@ -282,27 +308,27 @@ class TestStreamCopyMerge(unittest.TestCase):
         if not os.path.isfile(APP.FFMPEG_PATH):
             self.skipTest("ffmpeg.exe not found for E2E test")
 
-        # Generate 2 synthetic 2-second clips with different timestamps
-        f1 = os.path.join(self.test_dir, "cam1_10-00-00_to_10-00-02_(21-09-2026).mp4")
-        f2 = os.path.join(self.test_dir, "cam1_10-00-03_to_10-00-05_(21-09-2026).mp4")
+        # Five minutes of tiny synthetic media with a one-second gap.
+        f1 = os.path.join(self.test_dir, "cam1_10-00-00_to_10-02-30_(21-09-2026).mp4")
+        f2 = os.path.join(self.test_dir, "cam1_10-02-31_to_10-05-01_(21-09-2026).mp4")
 
         cmd1 = [
-            APP.FFMPEG_PATH, "-y", "-f", "lavfi", "-i", "testsrc=duration=2:size=160x120:rate=10",
-            "-f", "lavfi", "-i", "sine=frequency=1000:duration=2",
+            APP.FFMPEG_PATH, "-y", "-f", "lavfi", "-i", "testsrc=duration=150:size=160x120:rate=1",
+            "-f", "lavfi", "-i", "sine=frequency=1000:duration=150",
             "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", f1,
         ]
         cmd2 = [
-            APP.FFMPEG_PATH, "-y", "-f", "lavfi", "-i", "testsrc=duration=2:size=160x120:rate=10",
-            "-f", "lavfi", "-i", "sine=frequency=1200:duration=2",
+            APP.FFMPEG_PATH, "-y", "-f", "lavfi", "-i", "testsrc=duration=150:size=160x120:rate=1",
+            "-f", "lavfi", "-i", "sine=frequency=1200:duration=150",
             "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", f2,
         ]
         subprocess.run(cmd1, check=True, capture_output=True)
         subprocess.run(cmd2, check=True, capture_output=True)
 
         with patch.object(APP, "_timeline_playback_mode", return_value="local"):
-            # Request merge from 10:00:00 to 10:00:05 (spans both files with 1s gap)
+            # Request both files with a one-second gap and five minutes of media.
             resp = self.client.get(
-                "/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:00:05"
+                "/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:05:01"
             )
             self.assertEqual(resp.status_code, 200)
             data = resp.get_data(as_text=True)
@@ -331,7 +357,7 @@ class TestStreamCopyMerge(unittest.TestCase):
                 self.assertIn(b"moov", header_bytes)
 
     def test_local_merge_single_part_direct_copy(self):
-        f = os.path.join(self.test_dir, "cam1_10-00-00_to_10-01-00_(21-09-2026).mp4")
+        f = os.path.join(self.test_dir, "cam1_10-00-00_to_10-10-00_(21-09-2026).mp4")
         with open(f, "wb") as fh:
             fh.write(b"single_part_data")
 
@@ -356,7 +382,7 @@ class TestStreamCopyMerge(unittest.TestCase):
              patch("subprocess.Popen", side_effect=FakeSinglePopen), \
              patch("subprocess.run") as mock_run:
             resp = self.client.get(
-                "/merge?cam_id=1&start=2026-09-21T10:00:10&end=2026-09-21T10:00:30"
+                "/merge?cam_id=1&start=2026-09-21T10:00:10&end=2026-09-21T10:05:10"
             )
             self.assertEqual(resp.status_code, 200)
             data = resp.get_data(as_text=True)
@@ -365,8 +391,8 @@ class TestStreamCopyMerge(unittest.TestCase):
             mock_run.assert_not_called()
 
     def test_local_merge_concat_audio_fallback(self):
-        f1 = os.path.join(self.test_dir, "cam1_10-00-00_to_10-01-00_(21-09-2026).mp4")
-        f2 = os.path.join(self.test_dir, "cam1_10-01-00_to_10-02-00_(21-09-2026).mp4")
+        f1 = os.path.join(self.test_dir, "cam1_10-00-00_to_10-03-00_(21-09-2026).mp4")
+        f2 = os.path.join(self.test_dir, "cam1_10-03-00_to_10-06-00_(21-09-2026).mp4")
         with open(f1, "wb") as fh:
             fh.write(b"part1")
         with open(f2, "wb") as fh:
@@ -403,7 +429,7 @@ class TestStreamCopyMerge(unittest.TestCase):
              patch("subprocess.Popen", side_effect=FakePopen), \
              patch("subprocess.run", side_effect=fake_run) as mock_run:
             resp = self.client.get(
-                "/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:02:00"
+                "/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:06:00"
             )
             self.assertEqual(resp.status_code, 200)
             data = resp.get_data(as_text=True)
@@ -418,7 +444,7 @@ class TestStreamCopyMerge(unittest.TestCase):
             self.assertEqual(second_cmd[second_cmd.index("-c:v") + 1], "copy")
 
     def test_safe_cleanup_on_generator_exit(self):
-        f = os.path.join(self.test_dir, "cam1_10-00-00_to_10-01-00_(21-09-2026).mp4")
+        f = os.path.join(self.test_dir, "cam1_10-00-00_to_10-05-00_(21-09-2026).mp4")
         with open(f, "wb") as fh:
             fh.write(b"part")
 
@@ -440,7 +466,7 @@ class TestStreamCopyMerge(unittest.TestCase):
 
         with patch.object(APP, "_timeline_playback_mode", return_value="local"), \
              patch("subprocess.Popen", side_effect=HangingPopen), \
-             self.client.application.test_request_context("/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:01:00"):
+             self.client.application.test_request_context("/merge?cam_id=1&start=2026-09-21T10:00:00&end=2026-09-21T10:05:00"):
             resp = APP.merge_video()
             gen = resp.response
             # Read initial event and step into first piece processing

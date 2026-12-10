@@ -350,7 +350,7 @@ class NvrPerCameraTests(unittest.TestCase):
             APP, "_merge_nvr_response", return_value=APP.Response("nvr", status=200)
         ) as merge_nvr, patch.object(APP.glob, "glob", return_value=[]):
             response = self.client.get(
-                "/merge?cam_id=2&start=2026-09-12T22:09:00&end=2026-09-12T22:10:00"
+                "/merge?cam_id=2&start=2026-09-12T22:09:00&end=2026-09-12T22:14:00"
             )
         self.assertEqual(response.status_code, 200)
         merge_nvr.assert_called_once()

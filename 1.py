@@ -5124,7 +5124,7 @@ def iphone_cut_handoff(cam_id):
         return "Tunnel chưa sẵn sàng. Hãy thử lại sau.", 503
     try:
         start, end = parse_timeline_range(request.args.get("start"), request.args.get("end"))
-        if not 120 <= (end - start).total_seconds() <= MAX_MERGE_MINUTES * 60:
+        if not 300 <= (end - start).total_seconds() <= MAX_MERGE_MINUTES * 60:
             raise ValueError("Khoảng cắt không hợp lệ.")
         source = request.args.get("source", "local")
         if source not in {"local", "nvr", "all"}:
@@ -5146,7 +5146,7 @@ def cut_entry_page(cam_id):
 def cut_selected_page(cam_id, start, end, source):
     try:
         begin, finish = parse_timeline_range(start, end)
-        if source not in {"local", "nvr", "all"} or not 120 <= (finish - begin).total_seconds() <= MAX_MERGE_MINUTES * 60:
+        if source not in {"local", "nvr", "all"} or not 300 <= (finish - begin).total_seconds() <= MAX_MERGE_MINUTES * 60:
             raise ValueError("Invalid cut")
     except (ValueError, TypeError):
         return "Khoảng cắt không hợp lệ.", 400
@@ -6691,6 +6691,8 @@ def cut_video():
     duration = request.args.get("duration", type=float)
     if not filename or start is None or duration is None:
         return jsonify({"error": "Thiếu tham số"}), 400
+    if not math.isfinite(duration) or duration < 300:
+        return jsonify({"error": "Chọn tối thiểu 5 phút"}), 400
     if not safe_video_filename(filename):
         return jsonify({"error": "Tên file không hợp lệ"}), 400
     input_path = os.path.join(VIDEO_DIR, filename)
@@ -6780,6 +6782,8 @@ def cut_progress():
     duration = request.args.get("duration", type=float)
     if not filename or start is None or duration is None:
         return "Thiếu tham số", 400
+    if not math.isfinite(duration) or duration < 300:
+        return "Chọn tối thiểu 5 phút", 400
     if not safe_video_filename(filename):
         return "Tên file không hợp lệ", 400
     cam_id = extract_cam_id_from_filename(filename)
@@ -7308,6 +7312,8 @@ def _merge_nvr_response(cam_id, req_start, req_end):
         return Response(f"data: error:{str(exc)}\n\n", mimetype="text/event-stream")
     if not parts:
         return Response("data: error:Không có video NVR trong khoảng đã chọn\n\n", mimetype="text/event-stream")
+    if sum((part["end"] - part["start"]).total_seconds() for part in parts) < 300:
+        return Response("data: error:Video NVR có sẵn ngắn hơn 5 phút\n\n", mimetype="text/event-stream", status=400)
     output_filename = f"merge_cam{cam_id}_{uuid.uuid4().hex[:8]}.mp4"
     output_path = os.path.join(VIDEO_DIR, output_filename)
 
@@ -7431,10 +7437,11 @@ def merge_video():
         req_start = datetime.fromisoformat(start_str)
         req_end = datetime.fromisoformat(end_str)
         requested_duration = (req_end - req_start).total_seconds()
-        if requested_duration <= 0:
+        if requested_duration < 300:
             return Response(
-                "data: error:Khoảng cắt không hợp lệ\n\n",
+                "data: error:Chọn tối thiểu 5 phút\n\n",
                 mimetype="text/event-stream",
+                status=400,
             )
         if requested_duration > int(MAX_MERGE_MINUTES) * 60:
             return Response(
@@ -7493,6 +7500,8 @@ def merge_video():
             )
 
         selected_media_duration = sum(piece["duration"] for piece in pieces)
+        if selected_media_duration < 300:
+            return Response("data: error:Video có sẵn ngắn hơn 5 phút\n\n", mimetype="text/event-stream", status=400)
         missing_duration = max(0.0, requested_duration - selected_media_duration)
         output_filename = f"merge_cam{cam_id}_{uuid.uuid4().hex[:8]}.mp4"
         output_path = os.path.join(VIDEO_DIR, output_filename)

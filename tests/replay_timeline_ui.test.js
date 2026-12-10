@@ -501,7 +501,37 @@ test('seeking into gap automatically snaps to the nearest recorded segment', () 
   assert.equal(vm.runInContext('currentVideo.name', context), 'cam2');
 });
 
-test('cut mode defaults to the preceding two minutes and updates labels and visual masks', () => {
+test('lower cut screen accepts horizontal drags but preserves vertical scroll and buttons', () => {
+  const {context,elements}=loadReplayScript();
+  vm.runInContext(`visibleVideos=[{name:'clip',started_at:'2026-09-20T10:00:00',end_at:'2026-09-20T11:00:00',source:'nvr'}];currentVideo=visibleVideos[0];clipStartAt=new Date('2026-09-20T10:00:00');clipEndAt=new Date('2026-09-20T10:30:00');timelineStates.cut.progress=getTimelineProgressForDate(new Date('2026-09-20T10:15:00'));`,context);
+  context.wireTimeline('cutTimelineHit',true);
+  const screen=elements.get('cutScreen');screen.hidden=false;
+  const card=elements.get('cutTimelineCard');
+  card.getBoundingClientRect=()=>({bottom:200});
+  context.document.getElementById('cutHandleStart').getBoundingClientRect=()=>({left:-500,right:-490});
+  context.document.getElementById('cutHandleEnd').getBoundingClientRect=()=>({left:500,right:510});
+  context.document.getElementById('cutFilmstrip').getBoundingClientRect=()=>({bottom:180});
+  const target={closest:()=>null};
+  let prevented=0;
+  const event=(x,y)=>({pointerId:9,clientX:x,clientY:y,target,preventDefault(){prevented++;}});
+  screen.dispatch('pointerdown',event(50,250));
+  screen.dispatch('pointermove',event(52,280));
+  assert.equal(prevented,0);
+  assert.equal(vm.runInContext('timelineDrag',context),null);
+  screen.dispatch('pointerdown',event(50,250));
+  screen.dispatch('pointermove',event(75,251));
+  assert.ok(prevented>0);
+  assert.equal(vm.runInContext('timelineDrag.mode',context),'selection');
+  assert.ok(vm.runInContext("clipStartAt.getTime()>new Date('2026-09-20T10:00:00').getTime()",context));
+  screen.dispatch('pointercancel',event(75,251));
+  assert.equal(vm.runInContext('timelineDrag',context),null);
+  prevented=0;
+  screen.dispatch('pointerdown',{...event(50,250),target:{closest:()=>({tagName:'BUTTON'})}});
+  screen.dispatch('pointermove',event(80,250));
+  assert.equal(prevented,0);
+});
+
+test('cut mode restores a 30-minute default and updates labels and visual masks', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(html.includes('id="cutMaskLeft"'));
   assert.ok(html.includes('id="cutMaskRight"'));
@@ -513,28 +543,30 @@ test('cut mode defaults to the preceding two minutes and updates labels and visu
 
   const startMs = vm.runInContext('clipStartAt.getTime()', context);
   const endMs = vm.runInContext('clipEndAt.getTime()', context);
-  assert.equal((endMs - startMs) / 1000, 2 * 60);
-  assert.equal(elements.get('clipStartLabel').textContent, '10:13:00');
-  assert.equal(elements.get('clipEndLabel').textContent, '10:15:00');
-  assert.equal(elements.get('clipDurationLabel').textContent, '00:02:00');
+  assert.equal((endMs - startMs) / 1000, 30 * 60);
+  assert.equal(elements.get('clipStartLabel').textContent, '10:15:00');
+  assert.equal(elements.get('clipEndLabel').textContent, '10:45:00');
+  assert.equal(elements.get('clipDurationLabel').textContent, '00:30:00');
 
   // Mask styles updated
   assert.ok(elements.get('cutMaskLeft').style.width.endsWith('%'));
   assert.ok(elements.get('cutMaskRight').style.width.endsWith('%'));
 });
 
-test('opening cut zooms a two-minute selection with both handles visible and keeps HTTP local', () => {
+test('opening cut restores a 60-minute viewport and clamps selection to five minutes', () => {
   const {context,elements}=loadReplayScript();
   vm.runInContext(`visibleVideos=[{name:'clip',started_at:'2026-09-20T10:00:00',end_at:'2026-09-20T10:20:00',source:'nvr'}];currentVideo=visibleVideos[0];timelineStates.replay.progress=getTimelineProgressForDate(new Date('2026-09-20T10:15:00'));`,context);
   context.loadPlayer=()=>1;
   context.requestAnimationFrame=fn=>fn();
   context.showCut();
-  assert.equal(elements.get('clipDurationLabel').textContent,'00:02:00');
-  assert.equal(context.timelineStates.cut.zoom,720);
-  assert.equal(elements.get('clipStartLabel').textContent,'10:13:00');
-  assert.equal(elements.get('clipEndLabel').textContent,'10:15:00');
+  assert.equal(elements.get('clipDurationLabel').textContent,'00:30:00');
+  assert.equal(context.timelineStates.cut.zoom,48);
+  assert.equal(elements.get('clipStartLabel').textContent,'10:15:00');
+  assert.equal(elements.get('clipEndLabel').textContent,'10:45:00');
   context.setTimelineZoom('cut',1);
-  assert.ok(context.timelineStates.cut.zoom>720);
+  assert.ok(context.timelineStates.cut.zoom>48);
+  vm.runInContext(`clipEndAt=new Date(clipStartAt.getTime()+30000);updateClipVisual();`,context);
+  assert.equal(elements.get('clipDurationLabel').textContent,'00:05:00');
 });
 
 test('in cut mode, timeline cannot be dragged or sought outside the clip range bounds', () => {
