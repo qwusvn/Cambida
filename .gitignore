@@ -39,6 +39,7 @@ nvr/playback_cache/
 nvr/playback_hls/
 
 # Large binaries / release artifacts
+.wrangler/
 *.exe
 *.zip
 ffmpeg.exe

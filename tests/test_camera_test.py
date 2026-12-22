@@ -482,9 +482,7 @@ class CameraTestEndpointTests(unittest.TestCase):
         self.assertIn(99, APP.CAM_LAST_ERROR)
         self.assertNotIn(secret, APP.CAM_LAST_ERROR[99])
         self.assertNotIn("admin:", APP.CAM_LAST_ERROR[99])
-        mock_alert.assert_called_once()
-        self.assertNotIn(secret, mock_alert.call_args.args[0])
-        self.assertNotIn("admin:", mock_alert.call_args.args[0])
+        mock_alert.assert_not_called()  # Only the batch notifier sends Telegram alerts.
 
 
 

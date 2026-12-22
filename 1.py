@@ -726,6 +726,7 @@ RTSP_PROFILE_LOCK = threading.RLock()
 CAM_LAST_SUCCESS = {}
 CAM_LAST_START = {}
 CAM_LAST_ERROR = {}
+CAM_CONNECTION_ERRORS = set()
 CAM_LAST_RECOVERY = {}
 CAM_STOP_EVENTS = {}
 CAM_WORKERS = {}
@@ -3388,26 +3389,32 @@ def telegram_command_help():
     )
 
 
-def send_telegram_alert(message, target_chat_id=None, token_override=None, message_thread_id=None):
+def send_telegram_alert(message, target_chat_id=None, token_override=None, message_thread_id=None, *, plain_text=False):
     token = token_override or CONFIG.get("telegram_token") or LICENSE_TELEGRAM_TOKEN
     chat_id = target_chat_id or CONFIG.get("telegram_chat_id")
     if not token or not chat_id:
-        return
+        return False
     try:
         payload = {
             "chat_id": chat_id,
             "text": site_prefix() + message,
-            "parse_mode": "Markdown",
         }
+        if not plain_text:
+            payload["parse_mode"] = "Markdown"
         if message_thread_id:
             payload["message_thread_id"] = message_thread_id
-        requests.post(
+        response = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             data=payload,
             timeout=5,
+            allow_redirects=False,
         )
-    except Exception as e:
-        logger.error(f"Lỗi gửi Telegram: {e}")
+        if response.ok and response.json().get("ok") is True:
+            return True
+        logger.warning("Telegram từ chối thông báo (HTTP %s).", response.status_code)
+    except Exception as exc:
+        logger.warning("Không gửi được thông báo Telegram (%s).", type(exc).__name__)
+    return False
 
 
 def build_filename(cam_id, start_dt, end_dt):
@@ -3584,7 +3591,7 @@ def _run_netsdk_recording_attempt(cam_id, camera, temp_filepath, stop_event):
 
 def record_camera(cam_id, camera, stop_event):
     """Record one camera. The supervisor guarantees a single worker per camera."""
-    last_alert_time = 0
+    last_warning_time = 0
     retry_delay = 1
     mode = str(camera.get("playback_source", "local")).strip().lower()
     while not stop_event.is_set():
@@ -3666,8 +3673,10 @@ def record_camera(cam_id, camera, stop_event):
             break
 
         if segment_succeeded:
-            CAM_LAST_SUCCESS[cam_id] = time.time()
-            CAM_LAST_ERROR.pop(cam_id, None)
+            with CAMERA_LOCK:
+                CAM_LAST_SUCCESS[cam_id] = time.time()
+                CAM_LAST_ERROR.pop(cam_id, None)
+                CAM_CONNECTION_ERRORS.discard(cam_id)
             retry_delay = 1
         else:
             if stop_event.is_set() or not is_camera_active(cam_id):
@@ -3676,11 +3685,15 @@ def record_camera(cam_id, camera, stop_event):
                 f"[Cam {cam_id}] ⚠️ Không ghi được video hợp lệ"
                 f"{' (quá thời gian)' if timed_out else ''}; đang thử lại. {last_err[-300:]}"
             )
-            CAM_LAST_ERROR[cam_id] = err_msg
-            if is_camera_active(cam_id) and time.time() - last_alert_time > 30:
+            with CAMERA_LOCK:
+                CAM_LAST_ERROR[cam_id] = err_msg
+                if timed_out or _rtsp_error_kind(last_err) in {"network", "reset"}:
+                    CAM_CONNECTION_ERRORS.add(cam_id)
+                else:
+                    CAM_CONNECTION_ERRORS.discard(cam_id)
+            if is_camera_active(cam_id) and time.monotonic() - last_warning_time > 30:
                 logger.warning(err_msg)
-                send_telegram_alert(err_msg)
-                last_alert_time = time.time()
+                last_warning_time = time.monotonic()
             retry_delay = min(retry_delay * 2, 30)
         stop_event.wait(retry_delay)
 
@@ -4181,17 +4194,63 @@ def health_check_loop():
                 if now - CAM_LAST_RECOVERY.get(idx, 0) < recovery_cooldown:
                     continue
                 CAM_LAST_RECOVERY[idx] = now
-                send_telegram_alert(
-                    f"🚨 **PHÁT HIỆN TREO CAM {idx}**\n"
-                    f"⏳ Đã {int((now - last_heartbeat) / 60)} phút không có video hoàn chỉnh. "
-                    "Đang tự reset luồng..."
-                )
                 logger.warning(f"[Cam {idx}] Không có heartbeat, yêu cầu khôi phục worker.")
-                if restart_camera_worker(idx, cam):
-                    send_telegram_alert(f"✅ **ĐÃ KHỞI ĐỘNG LẠI**\n📷 Camera {idx} đang kết nối lại.")
+                restart_camera_worker(idx, cam)
         except Exception as e:
             logger.error(f"❌ Lỗi Watchdog: {e}")
         time.sleep(60)
+
+
+def camera_alert_cycle(reported, now):
+    """Send one incident/recovery message per window, independently of recorder recovery."""
+    down = []
+    stalled = []
+    recovered = []
+    stall_seconds = int(CONFIG.get("camera_stall_sec", 600))
+    with CAMERA_LOCK:
+        errors = set(CAM_LAST_ERROR)
+        connection_errors = CAM_CONNECTION_ERRORS.copy()
+        successes = CAM_LAST_SUCCESS.copy()
+        starts = CAM_LAST_START.copy()
+    for cam_id, cam in enumerate(CAMERA_LIST, start=1):
+        if not is_camera_active(cam_id) or not should_record_locally(cam):
+            reported.pop(cam_id, None)
+            continue
+        if cam_id in errors:
+            if cam_id not in reported:
+                (down if cam_id in connection_errors else stalled).append(cam_id)
+            continue
+        last_success = successes.get(cam_id, 0)
+        last_activity = last_success or starts.get(cam_id, now)
+        if now - last_activity > stall_seconds:
+            if cam_id not in reported:
+                stalled.append(cam_id)
+            continue
+        if cam_id in reported and last_success > reported[cam_id]:
+            recovered.append(cam_id)
+    for cam_id in tuple(reported):
+        if cam_id > len(CAMERA_LIST):
+            del reported[cam_id]
+
+    lines = []
+    for ids, suffix in ((down, "mất kết nối"), (stalled, "không ghi được video"),
+                        (recovered, "đã ghi hình trở lại")):
+        if ids:
+            lines.append(f"Cam {','.join(map(str, ids))} {suffix}")
+    if lines and send_telegram_alert("\n".join(lines), plain_text=True):
+        reported.update(dict.fromkeys(down + stalled, now))
+        for cam_id in recovered:
+            reported.pop(cam_id, None)
+
+
+def camera_alert_loop():
+    reported = {}
+    while True:
+        time.sleep(30)
+        try:
+            camera_alert_cycle(reported, time.time())
+        except Exception as exc:
+            logger.warning("Lỗi tổng hợp cảnh báo camera (%s).", type(exc).__name__)
 
 
 def daily_report_task():
@@ -5007,7 +5066,9 @@ def stop_cloudflared_tunnel():
 
 @app.route("/api/ping")
 def api_ping():
-    return jsonify({"status": "ok", "time": time.time()})
+    response = jsonify({"status": "ok", "time": time.time()})
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def get_public_base_url():
@@ -7978,6 +8039,9 @@ def main():
     ).start()
     threading.Thread(
         target=health_check_loop, daemon=True, name="Watchdog"
+    ).start()
+    threading.Thread(
+        target=camera_alert_loop, daemon=True, name="CameraAlerts"
     ).start()
     threading.Thread(
         target=monitor_telegram_commands, daemon=True, name="BotListener"

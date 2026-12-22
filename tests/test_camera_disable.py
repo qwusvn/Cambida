@@ -109,6 +109,7 @@ RUNTIME_FUNCTIONS = {
     "sync_camera_workers",
     "_sync_camera_workers_async",
     "health_check_loop",
+    "camera_alert_cycle",
     "_update_table_access_config",
 }
 
@@ -172,6 +173,7 @@ def runtime(tmp_path):
         CAM_LAST_SUCCESS={},
         CAM_LAST_START={},
         CAM_LAST_ERROR={},
+        CAM_CONNECTION_ERRORS=set(),
         CAM_LAST_RECOVERY={},
         CAM_STOP_EVENTS={},
         CAM_WORKERS={},
@@ -410,7 +412,7 @@ def test_watchdog_recreates_missing_worker_for_active_camera(runtime):
     runtime.restart_camera_worker.assert_not_called()
 
 
-def test_watchdog_alerts_and_restarts_stalled_active_camera(runtime):
+def test_watchdog_restarts_stalled_active_camera_without_sending_per_camera_alerts(runtime):
     _single_camera(runtime)
     clock = _FakeClock(10_000.0)
     runtime.CAM_WORKERS[1] = _FakeWorker(alive=True)
@@ -422,11 +424,7 @@ def test_watchdog_alerts_and_restarts_stalled_active_camera(runtime):
     runtime.ensure_camera_worker.assert_not_called()
     runtime.restart_camera_worker.assert_called_once_with(1, runtime.CAMERA_LIST[0])
     assert runtime.CAM_LAST_RECOVERY[1] == clock.now
-    assert runtime.send_telegram_alert.call_count == 2
-    first_message = runtime.send_telegram_alert.call_args_list[0].args[0]
-    assert "TREO CAM 1" in first_message
-    second_message = runtime.send_telegram_alert.call_args_list[1].args[0]
-    assert "ĐÃ KHỞI ĐỘNG LẠI" in second_message
+    runtime.send_telegram_alert.assert_not_called()
 
 
 def test_watchdog_respects_recovery_cooldown_for_stalled_camera(runtime):
@@ -440,3 +438,38 @@ def test_watchdog_respects_recovery_cooldown_for_stalled_camera(runtime):
 
     runtime.restart_camera_worker.assert_not_called()
     runtime.send_telegram_alert.assert_not_called()
+
+
+def test_camera_alert_batches_failures_and_actual_recoveries(runtime):
+    reported = {}
+    runtime.CAM_LAST_ERROR.update({1: "timeout", 2: "timeout"})
+    runtime.CAM_CONNECTION_ERRORS.update({1, 2})
+    runtime.camera_alert_cycle(reported, 1_000)
+    runtime.camera_alert_cycle(reported, 1_030)
+    runtime.send_telegram_alert.assert_called_once_with("Cam 1,2 mất kết nối", plain_text=True)
+
+    runtime.CAM_LAST_ERROR.clear()
+    runtime.CAM_CONNECTION_ERRORS.clear()
+    runtime.CAM_LAST_START.update({1: 1_031, 2: 1_031})
+    runtime.camera_alert_cycle(reported, 1_060)
+    assert runtime.send_telegram_alert.call_count == 1
+
+    runtime.CAM_LAST_SUCCESS.update({1: 1_070, 2: 1_071})
+    runtime.camera_alert_cycle(reported, 1_090)
+    runtime.send_telegram_alert.assert_called_with("Cam 1,2 đã ghi hình trở lại", plain_text=True)
+    assert reported == {}
+
+
+def test_camera_alert_retries_delivery_but_skips_disabled_camera(runtime):
+    reported = {}
+    runtime.CONFIG["tables"][0]["enabled"] = False
+    runtime.CAM_LAST_ERROR.update({1: "timeout", 2: "file error"})
+    runtime.CAM_CONNECTION_ERRORS.add(1)
+    runtime.send_telegram_alert.side_effect = [False, True]
+    runtime.camera_alert_cycle(reported, 1_000)
+    assert reported == {}
+    runtime.camera_alert_cycle(reported, 1_030)
+    assert reported == {2: 1_030}
+    assert [call.args[0] for call in runtime.send_telegram_alert.call_args_list] == [
+        "Cam 2 không ghi được video", "Cam 2 không ghi được video",
+    ]

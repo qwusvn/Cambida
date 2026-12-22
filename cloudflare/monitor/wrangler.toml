@@ -1,0 +1,16 @@
+name = "cambida-monitor"
+main = "monitor.mjs"
+compatibility_date = "2025-12-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "SITE_MONITOR"
+class_name = "SiteMonitor"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SiteMonitor"]
