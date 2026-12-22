@@ -3,6 +3,16 @@ import { needsNotification, nextState } from "./state.mjs";
 
 const TIMEOUT_MS = 5_000;
 
+async function withDeadline(operation) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    return await operation(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function readConfig(env) {
   const sites = JSON.parse(env.MONITOR_SITES ?? "[]");
   const hostnamePattern = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+hhan24\.org$/;
@@ -26,21 +36,27 @@ function readConfig(env) {
 
 async function probe(hostname) {
   try {
-    const url = new URL(`https://${hostname}/api/ping`);
-    url.searchParams.set("_monitor", crypto.randomUUID());
-    const res = await fetch(url, {
-      headers: { Accept: "application/json", "Cache-Control": "no-cache" },
-      cf: { cacheTtl: 0 },
-      redirect: "error",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+    return await withDeadline(async (signal) => {
+      const url = new URL(`https://${hostname}/api/ping`);
+      url.searchParams.set("_monitor", crypto.randomUUID());
+      const res = await fetch(url, {
+        headers: { Accept: "application/json", "Cache-Control": "no-cache" },
+        cf: { cacheTtl: 0 },
+        redirect: "manual", // workerd rejects "error"; the status check rejects redirects.
+        signal,
+      });
+      if (res.status !== 200 || !/^application\/json\b/i.test(res.headers.get("content-type") ?? "")) {
+        console.warn(`Health probe failed for ${hostname}: HTTP ${res.status} or invalid content type`);
+        await res.body?.cancel();
+        return false;
+      }
+      const data = await res.json();
+      const valid = data?.status === "ok" && Number.isFinite(data.time);
+      if (!valid) console.warn(`Health probe returned invalid JSON data for ${hostname}`);
+      return valid;
     });
-    if (res.status !== 200 || !/^application\/json\b/i.test(res.headers.get("content-type") ?? "")) {
-      await res.body?.cancel();
-      return false;
-    }
-    const data = await res.json();
-    return data?.status === "ok" && Number.isFinite(data.time);
-  } catch {
+  } catch (error) {
+    console.warn(`Health probe request failed for ${hostname}: ${error?.name === "AbortError" ? "timeout" : "fetch or parse error"}`);
     return false;
   }
 }
@@ -50,20 +66,26 @@ async function notify(env, site, reachable) {
     ? "✅ Máy chủ Cambida đã kết nối lại"
     : "🚨 Máy chủ Cambida mất kết nối qua Cloudflare";
   try {
-    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: site.chatId, message_thread_id: site.threadId,
-                             text: `🏪 ${site.name}\n${text}\n${site.hostname}` }),
-      redirect: "error",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+    return await withDeadline(async (signal) => {
+      const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: site.chatId, message_thread_id: site.threadId,
+                               text: `🏪 ${site.name}\n${text}\n${site.hostname}` }),
+        redirect: "manual",
+        signal,
+      });
+      if (!res.ok) {
+        console.warn(`Telegram rejected notification for ${site.hostname}: HTTP ${res.status}`);
+        await res.body?.cancel();
+        return false;
+      }
+      const ok = (await res.json())?.ok === true;
+      if (!ok) console.warn(`Telegram returned an unsuccessful response for ${site.hostname}`);
+      return ok;
     });
-    if (!res.ok) {
-      await res.body?.cancel();
-      return false;
-    }
-    return (await res.json())?.ok === true;
-  } catch {
+  } catch (error) {
+    console.warn(`Telegram request failed for ${site.hostname}: ${error?.name === "AbortError" ? "timeout" : "fetch or parse error"}`);
     return false;
   }
 }
