@@ -464,7 +464,7 @@ elease\2.1.0\index.html synchronized with source.
 - **Cấu hình độc lập (Zero-config-pollution)**:
   - Giữ nguyên 100% `config.json` với `telegram_chat_id: 1547756222` cho các thông báo/báo cáo cá nhân của người dùng.
   - Cấu hình xác thực bản quyền được đưa thẳng vào mã nguồn `1.py`:
-    + `LICENSE_TELEGRAM_TOKEN = "8541075047:AAFPd-0jGbKG55zTWMvN16Xw-XedMPd8e6o"` (Bot Hằng `@hahang_bot`).
+    + `LICENSE_TELEGRAM_TOKEN = "[redacted]"` (Bot Hằng `@hahang_bot`).
     + `LICENSE_TELEGRAM_CHAT_ID = "-1003849724906"` (Supergroup Telegram "Key").
 - **Cơ chế xác thực & Khắc phục**:
   - `_telegram_pinned_text()` đọc kết hợp cả tin nhắn ghim (`pinned_message`) và mô tả nhóm (`description`).

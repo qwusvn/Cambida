@@ -32,6 +32,10 @@ def validate(archive):
                     "static/vendor/go2rtc-LICENSE.txt", "static/vendor/libde265-web-0.1.4/NOTICE.md",
                     "static/vendor/libde265-web-0.1.4/LICENSE"}
         assert required <= set(names), sorted(required - set(names))
+        if tuple(map(int, archive.stem.split('.'))) >= (2, 4, 6):
+            assert manifest['files'].get('kn.exe') == '7c34d3c707406f8263a843d6c25bedbe59bb436c1b62be30c1d9727aa98db906', 'Wrong or missing KN standby binary'
+            assert 'services.recorder_health' in json.loads(z.read('modules/modules.json')), 'Missing health monitor'
+            assert not update['start']['args'], 'Unexpected startup options'
         assert any(n.endswith(".wasm") for n in names), "No decoder binary"
         assert any("third_party/libde265/" in n and n.endswith(".cc") for n in names), "No LGPL source"
         build = json.loads(z.read("BUILD_INFO.json"))

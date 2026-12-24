@@ -1,5 +1,53 @@
 # Cambida 2.3 release/update contract
 
+### 2.4.6 - ControlHub KN diagnostics
+
+Before upgrading, configure a bot able to read the licensing channel via
+`CAMBIDA_LICENSE_TELEGRAM_TOKEN` in the recorder user's environment or the
+existing `license_telegram_token` setting. The existing `telegram_token` is
+the last fallback. No shared bot token is bundled. Without access to the
+license channel, recording continues but replay and adding tables may be
+blocked. A dedicated license token in configuration is not an alert bot;
+configure `telegram_token` separately for commands and notifications.
+
+With the matching ControlHub Worker, `/kn xx` checks the existing active
+`xx.hhan24.org` site while Cambida is running. No additional enrollment or
+listener is needed for diagnosis. `system.ping` and `cambida.status` are
+read-only; the latter returns the app version and last tunnel-health result.
+The normal `/api/ping` monitor response is unchanged. The signed probe needs
+the original machine ID, current named tunnel token, matching bound domain
+and a system clock within 60 seconds of ControlHub. Reconnect after reassignment.
+
+After acquiring the single-instance lock the packaged app starts a second
+`Cambida.exe --recorder-health` process, not another recorder. It checks the
+local API and PID every ten seconds. Three missed checks after a successful
+ping mark the app unresponsive; 90 seconds without an initial response marks
+a startup timeout. It reports transitions and the parent's exit, then exits.
+It cannot restart the app, accept commands or check recording quality.
+`logs/recorder-health.log` records local status. Only signed state, version,
+domain, timestamp and an installation fingerprint go to ControlHub. The
+Worker needs `0012_cambida_health.sql`. If live verification fails, `/kn xx`
+can return the last report with `connected:false`, not a control session.
+Missing credentials, broken configuration or lost connectivity may prevent
+delivery; an old report is not evidence of the current state.
+
+The manual Windows remote support client `kn.exe` is a separate file beside
+`Cambida.exe`. Open it directly when support is needed, even if Cambida is
+down. Use its own KN registration, not the recorder's occupied hostname.
+Close it from its tray menu to end support. Neither the recorder, health
+monitor nor updater starts KN. Once opened, the Rust listener and tunnel stay
+available, but the 114-tool Node host starts only on a valid leased request.
+Health probes do not wake it. It unloads after five idle minutes when no
+request, stream, tracked work or lock is active. This does not change the
+separate recorder health monitor. Before building, put the verified KN standby
+binary in `staging/support/kn.exe` or supply `--kn-exe PATH`. The packager and
+validator check its SHA-256. Close KN before updating to a different KN build.
+
+Isolated checks: `python -B -m unittest discover -s tests -p test_kn_status.py`
+and `python -B -m unittest discover -s tests -p test_recorder_health.py`.
+
+### Earlier releases
+
 Cambida 2.3.0 is the first schema-2 full-package baseline. Cambida 2.3.1 adds
 client self-registration with ControlHub: a client no longer needs a
 server-generated installer ZIP or a manually entered Cloudflare subdomain.
@@ -82,13 +130,14 @@ supplies the domain and token. Existing local tokens remain supported.
    supplies the initial policy. Each nonempty line is a relative file or
    directory path. # starts a comment. Matching is case-insensitive and a
    directory rule covers its whole subtree. Listed paths are skipped; all
-   other release files are overwritten, including read-only files.
+   other release files are overwritten, including read-only files, except
+   that an identical `kn.exe` is left in place to avoid a Windows file lock.
 6. It launches the entrypoint in the new update.json and reports an error
    if the process exits immediately. Details are in logs/updater.log.
 
 A failed download or validation restarts the original application without
 overwriting it. A copy or startup failure is logged as failure. There is no
-watchdog, transaction journal, stabilization window or automatic rollback.
+automatic restart watchdog, transaction journal, stabilization window or automatic rollback.
 Files absent from the ZIP are left in place.
 
 updater.ps1 is only a compatibility bridge for older 2.3.x clients that

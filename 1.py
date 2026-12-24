@@ -71,6 +71,7 @@ from PIL import Image, ImageDraw
 
 from dahua_37777 import Dahua37777Adapter, Dahua37777Error, netsdk_available
 from runtime_state import restore_runtime_state, snapshot_runtime_state
+from services.kn_status import kn_status
 from windows_integration import (
     ensure_firewall_exception, start_keep_awake, stop_keep_awake, prompt_exit_password,
 )
@@ -2942,7 +2943,7 @@ def test_camera_connection(camera):
 LICENSE_LOCK = threading.RLock()
 LICENSE_ENFORCEMENT_ENABLED = False
 LICENSE_CHECK_INTERVAL_SEC = 60
-LICENSE_TELEGRAM_TOKEN = "8541075047:AAFPd-0jGbKG55zTWMvN16Xw-XedMPd8e6o"
+LICENSE_TELEGRAM_TOKEN = os.environ.get("CAMBIDA_LICENSE_TELEGRAM_TOKEN", "").strip()
 LICENSE_TELEGRAM_CHAT_ID = "-1003849724906"
 LICENSE_STATE = {
     "active": False,
@@ -3098,7 +3099,8 @@ def _telegram_pinned_text():
                     if combined:
                         return combined
         except Exception as exc:
-            last_error = exc
+            # A requests exception can include the full URL with the bot token.
+            last_error = type(exc).__name__
             continue
 
     if last_error:
@@ -5066,7 +5068,16 @@ def stop_cloudflared_tunnel():
 
 @app.route("/api/ping")
 def api_ping():
+    challenge = request.headers.get("X-Cambida-KN")
+    if challenge is not None:
+        status = kn_status(challenge, _request_public_hostname(), CONFIG, BASE_DIR, APP_VERSION, _TUNNEL_ONLINE)
+        response = jsonify(status or {"status": "unauthorized"})
+        response.status_code = 200 if status else 403
+        response.headers["Cache-Control"] = "no-store"
+        return response
     response = jsonify({"status": "ok", "time": time.time()})
+    if request.remote_addr == '127.0.0.1' and request.headers.get('X-Recorder-Check') == '1' and not is_remote_cloudflare_request():
+        response.headers['X-Recorder-Pid'] = str(os.getpid())
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -8026,6 +8037,12 @@ def main():
     """Start source mode or the separately compiled release application."""
     if not acquire_single_instance():
         sys.exit()
+    if getattr(sys, 'frozen', False):
+        try:
+            from services.recorder_health import launch_monitor
+            launch_monitor(BASE_DIR)
+        except Exception:
+            logger.warning('Không thể bắt đầu giám sát Cambida; tiếp tục khởi động.')
     run_startup = (
         getattr(sys, "frozen", False)
         or str(CONFIG.get("run_on_startup", "no")).lower() == "yes"

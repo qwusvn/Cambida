@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'staging/native-build'
 PYD = BUILD / 'modules'
 PACKAGES = ('camera_modules', 'services', 'routes')
+KN_SHA256 = '7c34d3c707406f8263a843d6c25bedbe59bb436c1b62be30c1d9727aa98db906'
 DIRECTIVES = dict(language_level=3, binding=True, annotation_typing=False,
                   infer_types=False, embedsignature=False)
 
@@ -234,10 +235,25 @@ def updater_runtime():
     return output
 
 
+def support_binary(path):
+    path = Path(path)
+    if not path.is_file() or digest(path) != KN_SHA256:
+        raise RuntimeError('Expected the verified KN standby binary; supply --kn-exe PATH')
+    return path
+
+
+def package_support(source, folder):
+    # Keep the manual support app independent of both the recorder and updater.
+    destination = folder / 'kn.exe'
+    shutil.copy2(source, destination)
+    support_binary(destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version', required=True)
     parser.add_argument('--base-release', type=Path)
+    parser.add_argument('--kn-exe', type=Path, default=ROOT / 'staging' / 'support' / 'kn.exe')
     args = parser.parse_args()
     if not re.fullmatch(r'\d+\.\d+\.\d+', args.version):
         parser.error('Version must be X.Y.Z')
@@ -245,6 +261,7 @@ def main():
     archive = destination.parent / (args.version + '.zip')
     if destination.exists() or archive.exists():
         raise RuntimeError(f'Refusing to overwrite an existing release: {destination}')
+    kn_source = support_binary(args.kn_exe)
     release = BUILD / ('package-' + args.version + '-' + uuid.uuid4().hex[:8])
     modules = source_modules()
     sidecars = ('index.html', 'admin.html', 'admin_login.html', 'remote_login.html', 'home.html', 'live_all.html',
@@ -278,6 +295,7 @@ def main():
     shutil.copy2(ROOT / 'scripts/release_launcher.cmd', release / 'Chay_CCTV.cmd')
     shutil.copy2(ROOT / 'scripts/universal_updater.ps1', release / 'updater.ps1')
     shutil.copy2(updater_exe, release / 'updater.exe')
+    package_support(kn_source, release)
     shutil.copy2(ROOT / 'NATIVE_RELEASE.md', release / 'README_RELEASE.md')
     write_json(release / 'BUILD_INFO.json', {
         'version': args.version, 'source': snapshot, 'runtime_id': runtime_id,

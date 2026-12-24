@@ -112,6 +112,12 @@ def overlay(payload, target):
             destination.mkdir(parents=True, exist_ok=True)
         else:
             destination.parent.mkdir(parents=True, exist_ok=True)
+            # A manually opened support session can keep this EXE locked. Do not
+            # interrupt it or rewrite identical bytes. Never skip a changed build.
+            if relative.casefold() == 'kn.exe' and destination.is_file():
+                with source.open('rb') as incoming, destination.open('rb') as installed:
+                    if hashlib.file_digest(incoming, 'sha256').digest() == hashlib.file_digest(installed, 'sha256').digest():
+                        continue
             copy_with_retry(source, destination)
             count += 1
     return count

@@ -26,6 +26,19 @@ class HardDriveLicenseGateTests(unittest.TestCase):
             key = APP.get_machine_license_key()
         self.assertEqual(key, "00E1-1D9A")
 
+    def test_license_bot_uses_local_settings_and_fails_closed_without_token(self):
+        with patch.object(APP, 'LICENSE_TELEGRAM_TOKEN', ''), patch.object(
+            APP, 'CONFIG', {'license_telegram_chat_id': 'fixture'}
+        ), patch.object(APP.requests, 'get') as get:
+            with self.assertRaises(RuntimeError):
+                APP._telegram_pinned_text()
+            get.assert_not_called()
+            APP.CONFIG.update(license_telegram_token='fixture-license', telegram_token='fixture-alert')
+            get.return_value.status_code = 200
+            get.return_value.json.return_value = {'ok': True, 'result': {'pinned_message': {'text': 'fixture'}}}
+            self.assertEqual(APP._telegram_pinned_text(), 'fixture')
+            self.assertEqual(get.call_args.args[0], 'https://api.telegram.org/botfixture-license/getChat')
+
     def test_guid_fallback_when_drive_serial_unavailable(self):
         with patch.object(APP, "_get_drive_volume_serial", return_value=None), patch.object(
             APP, "_read_windows_machine_guid", return_value="ABC-123"

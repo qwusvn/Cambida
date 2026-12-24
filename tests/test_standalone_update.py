@@ -69,6 +69,17 @@ class StandaloneUpdateTests(unittest.TestCase):
         self.assertTrue((self.target / "logs/new.log").exists())
         self.assertEqual((self.target / "update_exclude.txt").read_text(), policy)
 
+    def test_open_kn_is_not_rewritten_if_identical_but_changed_content_is_replaced(self):
+        release(self.payload, {'server.exe': b'app', 'kn.exe': b'correct'})
+        support = self.target / 'kn.exe'
+        support.write_bytes(b'correct')
+        with patch.object(UPDATER, 'copy_with_retry', wraps=UPDATER.copy_with_retry) as copy:
+            UPDATER.overlay(self.payload, self.target)
+            self.assertNotIn(support, [call.args[1] for call in copy.call_args_list])
+        support.write_bytes(b'changed')
+        UPDATER.overlay(self.payload, self.target)
+        self.assertEqual(support.read_bytes(), b'correct')
+
     def test_first_install_seeds_txt_and_preserves_listed_files(self):
         release(self.payload, {"server.exe": b"new", "config.json": b"replace", "logs/new.log": b"new"})
         (self.target / "config.json").write_bytes(b"keep")

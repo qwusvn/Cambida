@@ -33,6 +33,10 @@ def main():
     sdk = Path(getattr(sys, '_MEIPASS', root)) / 'vendor/dahua_netsdk'
     os.environ.setdefault('DAHUA_NETSDK_DIR', str(sdk))
     sys.meta_path.insert(0, NativeModules(root / "modules"))
+    if sys.argv[1:2] == ['--recorder-health']:
+        from services.recorder_health import run_monitor
+        run_monitor(root, int(sys.argv[2]))
+        return
     # Dynamic import is intentional: PyInstaller must never embed a second copy.
     app = __import__("cambida_app")
     app.main()
@@ -41,7 +45,18 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except (Exception, SystemExit) as exc:
+        if isinstance(exc, SystemExit) and exc.code in (None, 0):
+            raise
+        if sys.argv[1:2] == ['--recorder-health']:
+            sys.exit(1)
+        try:
+            from services.recorder_health import startup_failure
+            startup_failure(Path(sys.executable).resolve().parent)
+        except Exception:
+            pass  # The monitor may be unavailable if the module directory is damaged.
+        if isinstance(exc, SystemExit):
+            raise
         import traceback
         root = Path(sys.executable).resolve().parent
         error = traceback.format_exc()
