@@ -26,6 +26,16 @@ class HardDriveLicenseGateTests(unittest.TestCase):
             key = APP.get_machine_license_key()
         self.assertEqual(key, "00E1-1D9A")
 
+    def test_license_bot_keeps_245_default_before_configured_bots(self):
+        self.assertTrue(bool(APP.LICENSE_TELEGRAM_TOKEN))
+        with patch.object(APP, 'LICENSE_TELEGRAM_TOKEN', 'fixture-default'), patch.object(
+            APP, 'CONFIG', {'license_telegram_token': 'fixture-license', 'telegram_token': 'fixture-alert'}
+        ), patch.object(APP.requests, 'get') as get:
+            get.return_value.status_code = 200
+            get.return_value.json.return_value = {'ok': True, 'result': {'pinned_message': {'text': 'fixture'}}}
+            self.assertEqual(APP._telegram_pinned_text(), 'fixture')
+            self.assertEqual(get.call_args.args[0], 'https://api.telegram.org/botfixture-default/getChat')
+
     def test_license_bot_uses_local_settings_and_fails_closed_without_token(self):
         with patch.object(APP, 'LICENSE_TELEGRAM_TOKEN', ''), patch.object(
             APP, 'CONFIG', {'license_telegram_chat_id': 'fixture'}

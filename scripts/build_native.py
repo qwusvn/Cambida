@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'staging/native-build'
 PYD = BUILD / 'modules'
 PACKAGES = ('camera_modules', 'services', 'routes')
-KN_SHA256 = '7c34d3c707406f8263a843d6c25bedbe59bb436c1b62be30c1d9727aa98db906'
+KN_SHA256 = '357a341977907ebc4f6ade257e7b76f10f4b73d389ed40153a7f561692effd72'
 DIRECTIVES = dict(language_level=3, binding=True, annotation_typing=False,
                   infer_types=False, embedsignature=False)
 
@@ -238,7 +238,7 @@ def updater_runtime():
 def support_binary(path):
     path = Path(path)
     if not path.is_file() or digest(path) != KN_SHA256:
-        raise RuntimeError('Expected the verified KN standby binary; supply --kn-exe PATH')
+        raise RuntimeError('Expected the verified administrator KN binary; supply --kn-exe PATH')
     return path
 
 

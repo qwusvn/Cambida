@@ -1,14 +1,19 @@
 # Cambida 2.3 release/update contract
 
+### 2.4.7 - KN administrator support
+
+The bundled `kn.exe` is the same Windows x64 build distributed separately.
+Opening it manually now requires Windows administrator approval through UAC.
+If approval is declined, KN does not start. Its runtime files are stored in
+`Program Files\KN Runtime`; its existing registration is reused when opened
+under the same Windows account. KN remains separate from Cambida and is not
+started with the recorder or with Windows. Close any running KN session
+before installing this update so its executable can be replaced.
+
 ### 2.4.6 - ControlHub KN diagnostics
 
-Before upgrading, configure a bot able to read the licensing channel via
-`CAMBIDA_LICENSE_TELEGRAM_TOKEN` in the recorder user's environment or the
-existing `license_telegram_token` setting. The existing `telegram_token` is
-the last fallback. No shared bot token is bundled. Without access to the
-license channel, recording continues but replay and adding tables may be
-blocked. A dedicated license token in configuration is not an alert bot;
-configure `telegram_token` separately for commands and notifications.
+This local build retains the 2.4.5 licensing bot and token precedence.
+Existing installations do not need to configure another bot for replay.
 
 With the matching ControlHub Worker, `/kn xx` checks the existing active
 `xx.hhan24.org` site while Cambida is running. No additional enrollment or
