@@ -9,42 +9,40 @@
     :root {
       --bg: #0f172a;
       --card-bg: #1e293b;
-      --card-header: #24324d;
+      --card-header: #1e293b;
       --text: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #b1bfd3;
       --border: #334155;
       --input-bg: #0f172a;
-      --primary: #0ea5e9;
-      --primary-hover: #0284c7;
+      --primary: #66d9cc;
+      --action: #08766d;
+      --primary-hover: #065d57;
       --accent: #10b981;
-      --danger: #ef4444;
+      --danger: #ff9da9;
       --warning: #f59e0b;
-      --soft: rgba(30, 41, 59, 0.7);
-      --glass: rgba(15, 23, 42, 0.85);
-      --radius: 14px;
-      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+      --soft: #26354a;
+      --radius: 10px;
+      --shadow: 0 2px 5px rgba(15, 23, 42, .05);
     }
     body:not(.admin-dark) {
-      --bg: #f8fafc;
+      --bg: #f4f7fa;
       --card-bg: #ffffff;
-      --card-header: #f1f5f9;
+      --card-header: #fff;
       --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
+      --text-muted: #53657a;
+      --border: #dbe3eb;
       --input-bg: #ffffff;
-      --primary: #0284c7;
-      --primary-hover: #0369a1;
+      --primary: #07675f;
       --accent: #059669;
       --danger: #dc2626;
       --warning: #d97706;
       --soft: #f1f5f9;
-      --glass: rgba(255, 255, 255, 0.9);
-      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
     }
 
-    * { box-sizing: border-box; }
+    html { scroll-padding-block: 12px 88px; }
+    .admin-dark { color-scheme: dark; }
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -53,8 +51,22 @@
     .admin-container {
       max-width: 1200px;
       margin: auto;
-      padding: 24px 16px 100px;
+      padding: 16px;
+      overflow-wrap: anywhere;
     }
+    .admin-header, .header-actions, .camera-toolbar, .camera-actions, .camera-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+    .admin-header h1 { font-size: clamp(1.15rem, 1rem + .45vw, 1.4rem); }
+    .admin-header .brand-icon { color: var(--primary); }
+    #appVersionBadge { color: var(--text-muted); font-size: .8rem; }
+    .header-actions .btn { border-color: transparent; padding-inline: 8px; }
+    .header-actions .btn:hover { background: var(--card-bg); color: var(--primary); }
+    .header-actions .logout:hover { color: var(--danger); }
+    :is(.btn,.nav-tab-btn,summary):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
     /* Cards & Panels */
     .card-pro {
@@ -63,15 +75,12 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
-      margin-bottom: 20px;
-      transition: border-color .2s;
-    }
-    .card-pro:hover {
-      border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+      margin-bottom: 12px;
     }
     .card-pro-header {
       background: var(--card-header);
-      padding: 14px 18px;
+      padding: 10px 16px;
+      gap: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -86,7 +95,7 @@
       gap: 8px;
     }
     .card-pro-body {
-      padding: 18px;
+      padding: 16px;
     }
     .section-card.is-collapsed .card-pro-body {
       display: none;
@@ -122,19 +131,15 @@
 
     /* Navigation Tabs */
     .nav-tabs-pro {
-      display: flex;
-      gap: 6px;
-      background: var(--soft);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-      overflow-x: auto;
-      white-space: nowrap;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
     .nav-tab-btn {
-      padding: 8px 16px;
-      border-radius: 8px;
+      padding: 10px 2px;
+      justify-content: center;
       border: none;
       background: transparent;
       color: var(--text-muted);
@@ -148,17 +153,17 @@
     }
     .nav-tab-btn:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--soft);
     }
     .nav-tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
+      color: var(--primary);
+      box-shadow: inset 0 -3px var(--primary);
+      background: color-mix(in srgb, var(--primary) 9%, transparent);
     }
 
     /* Forms & Controls */
     .form-control, .form-select {
-      background: var(--input-bg);
+      background-color: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -166,11 +171,13 @@
       font-size: 0.9rem;
     }
     .form-control:focus, .form-select:focus {
-      background: var(--input-bg);
+      background-color: var(--input-bg);
       color: var(--text);
       border-color: var(--primary);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
     }
+    .form-select { padding-inline-end: 2.1rem; }
+    .admin-dark .form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23b1bfd3' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E"); }
     .form-label {
       font-size: 0.82rem;
       font-weight: 600;
@@ -197,7 +204,7 @@
 
     /* Buttons */
     .btn-brand {
-      background: var(--primary);
+      background: var(--action);
       color: #ffffff;
       border: none;
       font-weight: 600;
@@ -208,7 +215,6 @@
     .btn-brand:hover {
       background: var(--primary-hover);
       color: #ffffff;
-      transform: translateY(-1px);
     }
     .btn-outline-custom {
       border: 1px solid var(--border);
@@ -226,30 +232,45 @@
       color: var(--primary);
     }
 
-    /* Camera Card */
-    .camera-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      transition: box-shadow .15s, border-color .15s;
-    }
-    .camera-card:hover {
-      border-color: var(--primary);
-      box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.2);
-    }
+    .btn-outline-danger { --bs-btn-color: var(--danger); --bs-btn-border-color: var(--danger); }
+    .admin-dark .test-result.text-success { color: var(--primary) !important; }
+    .admin-dark .test-result.text-danger { color: var(--danger) !important; }
+    .admin-dark .test-result.text-secondary { color: var(--text-muted) !important; }
+
+    /* Camera list */
+    .camera-toolbar { padding: 12px 16px; flex-wrap: wrap; }
+    .camera-toolbar h2 { margin-inline-end: auto; }
+    #cameraCount { color: var(--text-muted); background: var(--soft); border-radius: 6px; padding: 3px 6px; font-size: .8125rem; font-weight: 600; }
+    #cameraCount:empty { display: none; }
+    #cameraSearch { width: min(32%, 320px); }
+    .camera-toolbar .btn { min-height: 38px; font-size: .875rem; }
+    .camera-toolbar [aria-expanded=true], .edit-camera[aria-expanded=true] { background: var(--soft); color: var(--primary); }
+    .camera-panel, .camera-card { border-top: 1px solid var(--border); }
+    .camera-panel, .camera-editor { background: var(--soft); padding: 14px 16px; }
+    .camera-card:focus-within, .camera-card:hover { background: color-mix(in srgb, var(--primary) 4%, var(--card-bg)); }
     .camera-card-header {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(9rem, 1fr) auto;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      padding: 10px 16px;
+      font-size: .925rem;
     }
+    .camera-identity { gap: 12px; }
+    .camera-address, .camera-source { font-size: .875rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .camera-source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .camera-source b { background: var(--soft); border-radius: 5px; padding: 3px 8px; color: var(--text); font-size: .78rem; }
+    .camera-actions .btn { justify-content: center; }
+    .edit-camera { color: var(--primary); font-weight: 600; }
+    .test-result:not(:empty) { display: block; padding: 0 12px 10px; }
+    .camera-editor-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+    .camera-editor-footer details[open] { flex: 1; min-width: 0; }
+    .camera-editor-footer details.mt-3 { margin-top: 0 !important; }
+    .camera-editor-footer .remove-camera { margin-inline-start: auto; }
+    .remove-camera, .section-toggle { flex-shrink: 0; }
     .channel-number {
-      width: 32px;
-      height: 32px;
+      flex: 0 0 30px;
+      height: 30px;
       border-radius: 8px;
       background: color-mix(in srgb, var(--primary) 15%, transparent);
       color: var(--primary);
@@ -282,7 +303,7 @@
     }
     .qr-card img {
       width: 140px;
-      height: 140px;
+      aspect-ratio: 1;
       max-width: 100%;
       border-radius: 8px;
       background: #ffffff;
@@ -307,17 +328,72 @@
     .sticky-save {
       position: sticky;
       bottom: 0;
-      background: var(--glass);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: var(--bg);
       border-top: 1px solid var(--border);
-      padding: 12px 20px;
-      margin: 30px -16px -100px;
+      padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+      gap: 12px;
       z-index: 100;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .sticky-save .btn { flex-shrink: 0; }
+    #saveState { color: var(--primary); font-weight: 600; font-size: .875rem; }
+    #cameraHealth .badge, #tunnelStatusBadge, #navTunnelBadge { white-space: normal; line-height: 1.3; }
+    #cameraHealth .badge { max-width: 50%; }
+    #cameraHealth .list-group-item { gap: 8px; }
+    #tunnelPublicLink { color: var(--primary) !important; }
+    #videoLibrary .list-group-item > div, #probeChannelsSection > div, #tab-server .d-flex { flex-wrap: wrap; }
+    #videoLibrary .list-group-item > div > .d-flex { flex-wrap: wrap; gap: 8px !important; }
+    @media (max-width: 767px) {
+      .admin-container { padding: 10px; }
+      .admin-header { gap: 4px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .header-actions .btn { padding-inline: 4px; font-size: .8rem; }
+      .nav-tabs-pro { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; }
+      .nav-tab-btn { font-size: .8rem; gap: 4px; }
+      .btn, .nav-tab-btn, .form-control, .form-select { min-height: 44px; }
+      .form-control, .form-select { font-size: 1rem; }
+      .card-pro-header, .card-pro-body, .camera-toolbar, .camera-panel, .camera-editor { padding: 10px; }
+      .camera-toolbar .btn { padding-inline: 10px; min-height: 44px; }
+      #cameraSearch { order: 1; width: 100%; }
+      .camera-card-header { grid-template-columns: minmax(0,1fr) auto; gap: 4px 8px; padding: 8px 10px; }
+      .camera-identity { gap: 8px; align-self: end; }
+      .channel-number { flex-basis: 24px; height: 24px; font-size: .8rem; }
+      .camera-address { grid-column: 1; align-self: start; padding-inline-start: 32px; font-size: .8125rem; }
+      .camera-source { grid-row: 1; grid-column: 2; justify-content: end; font-size: .75rem; }
+      .camera-actions { grid-column: 2; grid-row: 2; }
+      .camera-actions .btn { min-width: 48px; padding-inline: 8px; font-size: .8rem; }
+      .camera-editor-footer:has(details[open]) { flex-direction: column; align-items: stretch; }
+      .camera-editor-footer .remove-camera { align-self: end; }
+      .camera-editor .row > :is(.col-md-2,.col-md-3,.col-md-4), #tab-site .col-sm-6, #tab-server .col-md-3 { width: 50%; }
+      .camera-editor .form-label { font-size: .78rem; }
+      .camera-editor .form-select { padding-inline: 8px 24px; background-position: right 5px center; }
+      .camera-editor .row { align-items: baseline; }
+      .camera-editor-footer summary, #addPanel summary { min-height: 44px; line-height: 44px; }
+      #saveState:not(:empty) + .muted { display: none; }
+      .sticky-save { margin-inline: -10px; padding-inline: 10px; }
+      .sticky-save .btn { font-size: .9rem; }
+      .sticky-save .muted { font-size: .75rem; }
+      .qr-card { padding: 8px; }
+      .qr-card .btn { padding-inline: 4px; }
+    }
+    @media (max-width: 459px) {
+      .camera-actions .svg-icon { display: none; }
+    }
+    @media (max-width: 399px) {
+      .header-actions .btn:not(#themeToggle) .svg-icon { display: none; }
+      .camera-toolbar { gap: 6px; }
+      .camera-toolbar .btn { font-size: .8125rem; padding-inline: 6px; }
+      .camera-editor .row > .col-md-4 { width: 100%; }
+    }
+    @media (max-width: 359px) {
+      .camera-address { padding-inline-start: 0; }
+      .camera-toolbar .svg-icon { display: none; }
+      .header-actions .btn { padding-inline: 0; }
+    }
+    @media (max-height: 480px) {
+      .sticky-save { position: static; }
     }
 
     /* Code & JSON */
@@ -329,15 +405,6 @@
       color: var(--text);
     }
 
-    /* Status indicators */
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
   </style>
 </head>
 <body class="admin-dark">
@@ -345,22 +412,21 @@
 <main class="admin-container">
   
   <!-- TOP APP HEADER -->
-  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom" style="border-color: var(--border) !important;">
+  <header class="admin-header">
     <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
-        <svg class="svg-icon svg-icon-lg text-primary" style="width: 28px; height: 28px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <svg class="svg-icon svg-icon-lg brand-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
           <circle cx="12" cy="13" r="3"/>
         </svg>
         <h1 class="h4 mb-0 fw-bold">Quản trị</h1>
-        <span class="badge bg-primary" id="appVersionBadge">v{{ version or '2.2.0' }}</span>
-        <span class="pulse-dot ms-1" title="Hệ thống đang hoạt động"></span>
+        <span id="appVersionBadge">v{{ version or '2.2.0' }}</span>
         <span id="navTunnelBadge" class="badge rounded-pill bg-secondary ms-2" style="font-size:0.75rem;">Tunnel: Đang kiểm tra...</span>
       </div>
       <div class="muted small">{{ site.name or 'Cambida' }}</div>
     </div>
     
-    <div class="d-flex flex-wrap gap-2 align-items-center">
+    <div class="header-actions">
       <button id="themeToggle" class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" type="button">
         <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span>Tự động</span>
@@ -374,7 +440,7 @@
         <span>Trang chủ</span>
       </a>
       <form action="/admin/logout" method="post" class="m-0">
-        <button class="btn btn-outline-danger btn-sm d-inline-flex align-items-center" type="submit">
+        <button class="btn btn-outline-custom logout btn-sm d-inline-flex align-items-center" type="submit">
           <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
           <span>Đăng xuất</span>
         </button>
@@ -386,32 +452,32 @@
   <div id="notice"></div>
 
   <!-- NAVIGATION TABS -->
-  <div class="nav-tabs-pro">
-    <button type="button" class="nav-tab-btn active" onclick="switchAdminTab('tab-cameras', this)">
+  <nav class="nav-tabs-pro" aria-label="Quản trị">
+    <button type="button" class="nav-tab-btn active" aria-current="page" aria-controls="tab-cameras" onclick="switchAdminTab('tab-cameras', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
       <span>Camera</span>
     </button>
-    <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-health', this)">
+    <button type="button" class="nav-tab-btn" aria-controls="tab-health" onclick="switchAdminTab('tab-health', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
       <span>Hệ thống</span>
     </button>
-    <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-library', this)">
+    <button type="button" class="nav-tab-btn" aria-controls="tab-library" onclick="switchAdminTab('tab-library', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
       <span>Thư viện</span>
     </button>
-    <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-site', this)">
+    <button type="button" class="nav-tab-btn" aria-controls="tab-site" onclick="switchAdminTab('tab-site', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
       <span>Giao diện</span>
     </button>
-    <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-server', this)">
+    <button type="button" class="nav-tab-btn" aria-controls="tab-server" onclick="switchAdminTab('tab-server', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
       <span>Máy chủ</span>
     </button>
-    <button type="button" class="nav-tab-btn" onclick="switchAdminTab('tab-advanced', this)">
+    <button type="button" class="nav-tab-btn" aria-controls="tab-advanced" onclick="switchAdminTab('tab-advanced', this)">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
       <span>Nâng cao</span>
     </button>
-  </div>
+  </nav>
 
   <form id="configForm">
 
@@ -420,16 +486,20 @@
     <!-- ========================================================================= -->
     <div id="tab-cameras" class="tab-pane-content">
       
-      <!-- Box Dò tìm & Kết nối Camera -->
-      <section class="card-pro section-card">
-        <div class="card-pro-header">
-          <h2 class="card-pro-title">
-            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <span>Thêm camera</span>
-          </h2>
-          <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
+      <section class="card-pro">
+        <div class="camera-toolbar">
+          <h2 class="card-pro-title">Camera <span id="cameraCount" role="status"></span></h2>
+          <input type="search" id="cameraSearch" class="form-control" aria-label="Tìm theo tên bàn hoặc IP" placeholder="Tìm theo tên bàn hoặc IP…">
+          <button id="toggleQr" class="btn btn-outline-custom" type="button" aria-expanded="false" aria-controls="qrPanel">Mã QR</button>
+          <button id="toggleAdd" class="btn btn-brand" type="button" aria-expanded="false" aria-controls="addPanel">
+            <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Thêm camera
+          </button>
         </div>
-        <div class="card-pro-body section-content">
+        <div class="camera-panel" id="qrPanel" hidden>
+          <p class="form-text mt-0 mb-3">Tải mã QR, in và dán tại bàn để khách quét xem lại.</p>
+          <div id="qrGrid" class="row g-3"></div>
+        </div>
+        <div class="camera-panel" id="addPanel" hidden>
           <div class="row g-2">
             <div class="col-md-3">
               <label class="form-label" for="newCamName">Tên bàn</label>
@@ -445,19 +515,19 @@
                 <option value="onvif">ONVIF (80)</option>
               </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-8 col-md-4">
               <label class="form-label" for="newCamHost">Địa chỉ IP</label>
               <input id="newCamHost" class="form-control" placeholder="192.168.1.100">
             </div>
-            <div class="col-md-2">
+            <div class="col-4 col-md-2">
               <label class="form-label" for="newCamPort">Cổng</label>
               <input id="newCamPort" type="number" min="1" max="65535" class="form-control" value="37777">
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
               <label class="form-label" for="newCamUser">Tài khoản</label>
               <input id="newCamUser" class="form-control" value="admin">
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
               <label class="form-label" for="newCamPass">Mật khẩu</label>
               <input id="newCamPass" type="password" class="form-control" placeholder="Mật khẩu" autocomplete="new-password">
             </div>
@@ -507,39 +577,8 @@
             </div>
           </details>
         </div>
-      </section>
-
-      <!-- Danh sách Camera & Bàn Hiện Có -->
-      <section class="card-pro section-card">
-        <div class="card-pro-header">
-          <h2 class="card-pro-title">
-            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-            <span>Danh sách camera</span>
-          </h2>
-          <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
-        </div>
-        <div class="card-pro-body section-content">
-          <div id="cameraList" class="row g-3">
-            <div class="col-12 muted">Đang tải...</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mã QR theo Bàn -->
-      <section class="card-pro section-card">
-        <div class="card-pro-header">
-          <h2 class="card-pro-title">
-            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-            <span>Mã QR bàn</span>
-          </h2>
-          <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
-        </div>
-        <div class="card-pro-body section-content">
-          <p class="form-text mt-0 mb-3">
-            In và dán tại bàn để khách quét xem lại.
-          </p>
-          <div id="qrGrid" class="row g-3"></div>
-        </div>
+        <div id="cameraList"><div class="muted p-3">Đang tải...</div></div>
+        <div id="cameraEmpty" class="muted text-center p-3" hidden>Không tìm thấy camera phù hợp.</div>
       </section>
 
     </div>
@@ -601,7 +640,7 @@
         </div>
         <div class="card-pro-body section-content">
           <div class="input-group mb-3">
-            <input id="librarySearch" class="form-control" placeholder="Tìm tên file hoặc ghi chú...">
+            <input id="librarySearch" type="search" class="form-control" aria-label="Tìm tên file hoặc ghi chú" placeholder="Tìm tên file hoặc ghi chú...">
             <button id="searchLibrary" class="btn btn-brand d-inline-flex align-items-center" type="button">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <span>Tìm</span>
@@ -783,13 +822,13 @@
           <button class="btn btn-outline-custom btn-sm section-toggle" type="button">Thu gọn</button>
         </div>
         <div class="card-pro-body section-content">
-          <p class="form-text mt-0 mb-3">Chỉnh sửa trực tiếp config.json.</p>
-          <textarea id="rawConfig" class="form-control mb-3"></textarea>
+          <label for="rawConfig" class="form-text mt-0 mb-3">Sau khi sửa JSON, chọn “Nạp vào biểu mẫu” rồi lưu cấu hình.</label>
+          <textarea id="rawConfig" class="form-control mb-3" spellcheck="false"></textarea>
           
           <div class="d-flex flex-wrap gap-2">
             <button class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" type="button" id="loadRaw">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              <span>Nạp vào form</span>
+              <span>Nạp vào biểu mẫu</span>
             </button>
             <a class="btn btn-outline-custom btn-sm d-inline-flex align-items-center" href="/api/admin/config/download">
               <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -806,20 +845,15 @@
     </div>
 
     <!-- STICKY BOTTOM ACTIONS -->
-    <div class="sticky-save">
-      <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-brand px-4 py-2 d-inline-flex align-items-center" type="submit">
-          <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          <span>Lưu cấu hình</span>
-        </button>
-        <button id="restartServerSticky" type="button" class="btn btn-outline-danger py-2 d-inline-flex align-items-center">
-          <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-          <span>Khởi động lại</span>
-        </button>
+    <div class="sticky-save" id="saveBar">
+      <div>
+        <div id="saveState" role="status"></div>
+        <div class="muted">Sau khi đổi camera hoặc cổng, vào Hệ thống để khởi động lại.</div>
       </div>
-      <div class="muted small d-none d-md-block">
-        Đổi camera hoặc cổng cần khởi động lại.
-      </div>
+      <button id="saveConfig" class="btn btn-brand d-inline-flex align-items-center" type="submit" disabled>
+        <svg class="svg-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Lưu cấu hình</span>
+      </button>
     </div>
 
   </form>
@@ -852,7 +886,7 @@
         <div class="d-flex align-items-center">${ok ? ICONS.check : ICONS.alert}<div>${esc(text)}</div></div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.remove()"></button>
       </div>`;
-    window.scrollTo({top: 0, behavior: 'smooth'});
+    window.scrollTo({top: 0, behavior: 'auto'});
   };
   const asYesNo = value => String(value || 'no').toLowerCase() === 'yes';
   const isDahua = camera => String(camera.record_path || '').includes('cam/realmonitor');
@@ -861,12 +895,72 @@
   // Tab switching logic
   function switchAdminTab(tabId, btn) {
     document.querySelectorAll('.tab-pane-content').forEach(el => el.classList.add('d-none'));
-    document.querySelectorAll('.nav-tab-btn').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-tab-btn').forEach(el => {
+      el.classList.remove('active');
+      el.removeAttribute('aria-current');
+    });
     
     const target = $(tabId);
     if (target) target.classList.remove('d-none');
-    if (btn) btn.classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+      btn.setAttribute('aria-current', 'page');
+    }
+    $('saveBar').hidden = ['tab-health', 'tab-library'].includes(tabId);
   }
+
+  function showCameraPanel(panelId) {
+    for (const [button, panel] of [['toggleAdd','addPanel'], ['toggleQr','qrPanel']]) {
+      $(panel).hidden = panel !== panelId;
+      $(button).setAttribute('aria-expanded', String(panel === panelId));
+    }
+  }
+  $('toggleAdd').addEventListener('click', () => showCameraPanel($('addPanel').hidden ? 'addPanel' : null));
+  $('toggleQr').addEventListener('click', () => showCameraPanel($('qrPanel').hidden ? 'qrPanel' : null));
+
+  const searchKey = text => text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  function filterCameras() {
+    const query = searchKey($('cameraSearch').value);
+    let matches = 0;
+    document.querySelectorAll('#cameraList .camera-card').forEach(card => {
+      const text = card.querySelector('.camera-name').textContent + ' ' + card.querySelector('.camera-address').textContent;
+      card.hidden = !searchKey(text).includes(query);
+      if (!card.hidden) matches++;
+    });
+    $('cameraCount').textContent = query ? `${matches}/${cameraDrafts.length}` : cameraDrafts.length;
+    $('cameraEmpty').hidden = !cameraDrafts.length || matches > 0;
+  }
+  $('cameraSearch').addEventListener('input', filterCameras);
+  $('configForm').addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input:is([type=search], [type=text], [type=number], [type=password], :not([type]))')) return;
+    event.preventDefault();
+    if (event.target.id === 'librarySearch') loadLibrary();
+  });
+
+  function setCameraEditor(card, open) {
+    card.querySelector('.camera-editor').hidden = !open;
+    const button = card.querySelector('.edit-camera');
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('span').textContent = open ? 'Thu gọn' : 'Sửa';
+  }
+
+  let formEdited = false;
+  function updateSaveState() {
+    const rawEdited = $('rawConfig').value !== $('rawConfig').defaultValue;
+    $('saveState').textContent = rawEdited ? 'JSON chưa nạp vào biểu mẫu' : formEdited ? 'Có thay đổi chưa lưu' : '';
+  }
+  function markEdited() {
+    formEdited = true;
+    updateSaveState();
+  }
+  $('configForm').addEventListener('input', event => {
+    if (!event.target.closest('#cameraList, #tab-server, #tab-site')) return;
+    markEdited();
+    const input = event.target, card = input.closest('.camera-card');
+    if (input.matches('.cam-name')) card.querySelector('.camera-name').textContent = input.value.trim() || `Bàn ${Number(input.dataset.index)+1}`;
+    if (input.matches('.cam-ip, .cam-nvr-host')) card.querySelector('.camera-address').textContent = input.value.trim() || 'Chưa nhập IP';
+    if (input.matches('.cam-netsdk-channel, .cam-nvr-channel')) card.querySelector('.channel-label').textContent = `Kênh ${input.value}`;
+  });
 
   function normalizeCamera(camera, index=0) {
     const normalized = {...(camera || {})};
@@ -934,7 +1028,13 @@
     return normalized;
   }
 
-  function renderCameras() {
+  function renderCameras(resetEditors = false) {
+    const openEditors = new Map();
+    if (!resetEditors) {
+      document.querySelectorAll('.camera-editor:not([hidden])').forEach(editor => {
+        openEditors.set(editor.id, !!editor.querySelector('details[open]'));
+      });
+    }
     cameraDrafts = cameraDrafts.map((camera, index) => normalizeCamera(camera, index));
     $('cameraList').innerHTML = cameraDrafts.map((cam, index) => {
       const rawPlayback = String(cam.playback_source || '').toLowerCase();
@@ -977,32 +1077,49 @@
           : '';
 
       const testBtnText = `${ICONS.zap}<span>Kiểm tra</span>`;
-      const badgeClass = isNvr ? 'bg-indigo-900 text-indigo-300' : 'bg-primary text-white';
-      const badgeText = isNvr ? 'Local + NVR' : (localTransport === 'netsdk' ? 'SDK hãng' : 'RTSP');
-
-      return `<div class="col-12"><div class="camera-card">
+      const badgeText = isNvr ? (cam.backup_local ? 'Local + NVR' : 'NVR') : (localTransport === 'netsdk' ? 'SDK' : 'RTSP');
+      const channel = isNvr ? cam.nvr_channel : cam.netsdk_channel;
+      const editorId = `cameraEditor-${index}`;
+      return `<div class="camera-card">
         <div class="camera-card-header">
-          <div class="d-flex align-items-center gap-2">
+          <div class="camera-identity">
             <span class="channel-number">${index + 1}</span>
-            <strong>${esc(cam.name || `Bàn ${index + 1}`)}</strong>
-            <span class="badge ${badgeClass} ms-1">${badgeText}</span>
-            <span class="test-result small ms-2" data-index="${index}"></span>
+            <strong class="camera-name">${esc(cam.name || `Bàn ${index + 1}`)}</strong>
           </div>
-          <div class="d-flex gap-2">
+          <span class="camera-address">${esc(cam.host || cam.ip || 'Chưa nhập IP')}</span>
+          <div class="camera-source"><b>${badgeText}</b><span class="channel-label">${channel != null ? `Kênh ${esc(channel)}` : ''}</span></div>
+          <div class="camera-actions">
             <button class="btn btn-outline-custom btn-sm test-camera d-inline-flex align-items-center" data-index="${index}" type="button">${testBtnText}</button>
-            <button class="btn btn-outline-danger btn-sm remove-camera d-inline-flex align-items-center" data-index="${index}" type="button">${ICONS.trash}<span>Xóa</span></button>
+            <button class="btn btn-outline-custom btn-sm edit-camera" aria-controls="${editorId}" aria-expanded="false" type="button">${ICONS.sliders}<span>Sửa</span></button>
           </div>
         </div>
+        <span class="test-result small" role="status" data-index="${index}"></span>
+        <div class="camera-editor" id="${editorId}" hidden>
         <div class="row g-2">
           <div class="col-md-3"><label class="form-label">Tên bàn</label><input class="form-control cam-name" data-index="${index}" value="${esc(cam.name || `Bàn ${index + 1}`)}"></div>
-          <div class="col-md-3"><label class="form-label">Nguồn</label><select class="form-select cam-playback-source" data-index="${index}"><option value="local" ${playback==='local'?'selected':''}>Local</option><option value="nvr" ${playback==='nvr'?'selected':''}>Local + NVR</option></select></div>
+          <div class="col-md-3"><label class="form-label">Nguồn</label><select class="form-select cam-playback-source" data-index="${index}"><option value="local" ${playback==='local'?'selected':''}>Camera</option><option value="nvr" ${playback==='nvr'?'selected':''}>Đầu ghi NVR</option></select></div>
           <div class="col-md-3"><label class="form-label">Luồng xem</label><select class="form-select cam-view-stream" data-index="${index}"><option value="auto" ${(cam.view_stream||'auto')==='auto'?'selected':''}>Tự động</option><option value="main" ${(cam.view_stream||'')==='main'?'selected':''}>Chính</option><option value="sub" ${(cam.view_stream||'')==='sub'?'selected':''}>Phụ</option></select></div>
           <div class="col-md-3"><label class="form-label">Tỉ lệ khung hình</label><select class="form-select cam-aspect-ratio" data-index="${index}"><option value="auto" ${(cam.aspect_ratio||'auto')==='auto'?'selected':''}>Tự động</option><option value="16:9" ${(cam.aspect_ratio||'')==='16:9'?'selected':''}>16:9</option><option value="4:3" ${(cam.aspect_ratio||'')==='4:3'?'selected':''}>4:3</option></select></div>
           ${isNvr ? nvrFields : localFields}
         </div>
-        ${advanced}
+        <div class="camera-editor-footer">
+          ${advanced}
+          <button class="btn btn-outline-danger btn-sm remove-camera d-inline-flex align-items-center" data-index="${index}" type="button">${ICONS.trash}<span>Xóa camera</span></button>
+        </div>
       </div></div>`;
     }).join('') || '<div class="col-12 muted py-3 text-center">Chưa có kênh camera nào.</div>';
+    document.querySelectorAll('.camera-editor').forEach(editor => {
+      editor.querySelectorAll('.form-label + :is(input,select)').forEach((field, i) => {
+        field.id = `${editor.id}-field-${i}`;
+        field.previousElementSibling.htmlFor = field.id;
+      });
+      if (openEditors.has(editor.id)) {
+        setCameraEditor(editor.closest('.camera-card'), true);
+        const advanced = editor.querySelector('details');
+        if (advanced) advanced.open = openEditors.get(editor.id);
+      }
+    });
+    filterCameras();
   }
 
   function cameraValues() {
@@ -1106,8 +1223,14 @@
     $('runInTray').checked=asYesNo(config.run_in_tray);
     $('telegramToken').value=config.telegram_token||'';
     $('telegramChatId').value=config.telegram_chat_id||'';
-    $('rawConfig').value=pretty(config);
-    renderCameras();
+    $('rawConfig').defaultValue=pretty(config);
+    $('rawConfig').value=$('rawConfig').defaultValue;
+    $('cameraSearch').value = '';
+    $('saveConfig').disabled = false;
+    formEdited = false;
+    updateSaveState();
+    showCameraPanel(cameraDrafts.length ? null : 'addPanel');
+    renderCameras(true);
     renderQrs(config.tables||[]);
     loadMergedVideos();
   }
@@ -1446,6 +1569,9 @@
       notice("Các kênh đã chọn đều đã tồn tại.", false);
       return;
     }
+    $('cameraSearch').value = '';
+    showCameraPanel(null);
+    markEdited();
     renderCameras();
     renderQrs(tablesForCameras(cameraDrafts));
 
@@ -1466,14 +1592,28 @@
       camera = {name:`Bàn ${number}`,playback_source:'local',ip:'',user:'admin',pass:'',local_transport:'rtsp',port:554,record_path:'h264/ch1/main/av_stream',preview_path:'h264/ch1/sub/av_stream',view_stream:'auto',aspect_ratio:'auto'};
     }
     cameraDrafts.push(camera);
+    $('cameraSearch').value = '';
+    showCameraPanel(null);
+    markEdited();
     renderCameras();
     renderQrs(tablesForCameras(cameraDrafts));
-    notice(`Đã thêm Camera ${number}. Bấm "Lưu cấu hình" để lưu.`, true);
+    const card = $('cameraList').lastElementChild;
+    setCameraEditor(card, true);
+    card.scrollIntoView({block:'start'});
+    card.querySelector('.cam-name').select();
   }
   $('addLocalCamera')?.addEventListener('click', () => addCameraWithSource('local'));
   $('addNvrCamera')?.addEventListener('click', () => addCameraWithSource('nvr'));
 
   $('cameraList').addEventListener('click', async event => {
+    const edit = event.target.closest('.edit-camera');
+    if (edit) {
+      const card = edit.closest('.camera-card');
+      const open = card.querySelector('.camera-editor').hidden;
+      setCameraEditor(card, open);
+      if (open && card.getBoundingClientRect().bottom > $('saveBar').getBoundingClientRect().top) card.scrollIntoView({block:'start'});
+      return;
+    }
     const testButton=event.target.closest('.test-camera');
     if (testButton) {
       const index=Number(testButton.dataset.index), result=document.querySelector(`.test-result[data-index="${index}"]`), camera=cameraValues()[index];
@@ -1503,11 +1643,12 @@
     if (!button) return;
     cameraDrafts=cameraValues();
     const index=Number(button.dataset.index);
-    if (confirm(`Xóa Camera ${index+1}?`)) {
+    if (confirm(`Xóa camera “${cameraDrafts[index].name || `Bàn ${index+1}`}” khỏi cấu hình?`)) {
       const removedId=index+1;
       currentConfig.tables=(currentConfig.tables||[]).filter(table => Number(table.camera_id)!==removedId).map(table => Number(table.camera_id)>removedId ? {...table,camera_id:Number(table.camera_id)-1} : table);
       cameraDrafts.splice(index,1);
-      renderCameras();
+      markEdited();
+      renderCameras(true);
       renderQrs(tablesForCameras(cameraDrafts));
     }
   });
@@ -1592,17 +1733,57 @@
     }
   });
 
+  // Reveal the first invalid field before the browser tries to focus it.
+  $('configForm').addEventListener('invalid', event => {
+    const field = event.target;
+    if (field !== $('configForm').querySelector(':invalid')) {
+      event.preventDefault();
+      return;
+    }
+    const pane = field.closest('.tab-pane-content');
+    if (pane) switchAdminTab(pane.id, document.querySelector(`.nav-tab-btn[aria-controls="${pane.id}"]`));
+    field.closest('.is-collapsed')?.querySelector('.section-toggle').click();
+    if (field.closest('#addPanel')) showCameraPanel('addPanel');
+    const card = field.closest('.camera-card');
+    if (card) {
+      $('cameraSearch').value = '';
+      filterCameras();
+      setCameraEditor(card, true);
+      const details = field.closest('details');
+      if (details) details.open = true;
+    }
+  }, true);
+
   $('configForm').addEventListener('submit', async event => {
     event.preventDefault();
+    if ($('saveConfig').disabled) return;
+    if ($('rawConfig').value !== $('rawConfig').defaultValue) {
+      document.querySelector('[aria-controls="tab-advanced"]').click();
+      $('rawConfig').closest('.is-collapsed')?.querySelector('.section-toggle').click();
+      $('rawConfig').focus();
+      notice('Chọn “Nạp vào biểu mẫu” để áp dụng JSON trước khi lưu.', false);
+      return;
+    }
     const payload = readForm();
-    const response = await fetch('/api/admin/config', {
-      method: 'PUT',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload)
-    });
-    const data = await response.json();
-    notice(data.message || data.error || 'Không thể lưu cấu hình', response.ok);
-    if (response.ok) setForm(payload);
+    $('saveConfig').disabled = true;
+    $('saveConfig').querySelector('span').textContent = 'Đang lưu…';
+    $('configForm').inert = true;
+    try {
+      const response = await fetch('/api/admin/config', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (response.ok) setForm(payload);
+      notice(data.message || data.error || (response.ok ? 'Đã lưu cấu hình.' : 'Không thể lưu cấu hình'), response.ok);
+    } catch (_) {
+      notice('Không nhận được xác nhận lưu từ máy chủ. Hãy kiểm tra kết nối.', false);
+    } finally {
+      $('configForm').inert = false;
+      $('saveConfig').querySelector('span').textContent = 'Lưu cấu hình';
+      $('saveConfig').disabled = false;
+    }
   });
 
   $('mergedVideos').addEventListener('click', async event => {
@@ -1627,9 +1808,13 @@
     event.target.value = '';
   });
 
+  $('rawConfig').addEventListener('input', updateSaveState);
   $('loadRaw').addEventListener('click', () => {
     try {
-      setForm(JSON.parse($('rawConfig').value));
+      const config = JSON.parse($('rawConfig').value);
+      if (formEdited && !confirm('Nạp JSON sẽ thay thế các thay đổi chưa lưu trong biểu mẫu. Tiếp tục?')) return;
+      setForm(config);
+      markEdited();
       notice('Đã nạp JSON vào biểu mẫu thành công.');
     } catch (error) {
       notice('JSON không hợp lệ: ' + error.message, false);
@@ -1749,7 +1934,6 @@
   }
 
   $('safeRestart').addEventListener('click', triggerServerRestart);
-  $('restartServerSticky')?.addEventListener('click', triggerServerRestart);
 
   $('videoLibrary').addEventListener('click', async event => {
     const lock = event.target.closest('.toggle-lock'), noteButton = event.target.closest('.edit-note');

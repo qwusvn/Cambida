@@ -3,6 +3,7 @@
 Handles local LAN IP detection, public base URL resolution, and Cloudflare tunnel status.
 """
 
+import ipaddress
 import json
 import logging
 import os
@@ -17,25 +18,52 @@ _TUNNEL_LAST_CHECK = 0
 _TUNNEL_CHECK_INTERVAL = 15
 
 
-def get_local_lan_ip():
-    """Detect the private LAN IPv4 of this host, avoiding loopback."""
+def _lan_ipv4(value):
+    try:
+        ip = ipaddress.IPv4Address(value)
+    except ValueError:
+        return None
+    if (ip.is_private and not ip.is_loopback and not ip.is_unspecified
+            and not ip.is_link_local and not ip.is_reserved and not ip.is_multicast):
+        return str(ip)
+    return None
+
+
+def get_local_lan_ip(preferred_host=None):
+    """Return a LAN IPv4 assigned to this machine, or None when unavailable."""
+    preferred = _lan_ipv4(preferred_host)
+    default_ip = None
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.settimeout(0.5)
             s.connect(("8.8.8.8", 80))
-            ip = s.getsockname()[0]
-        if ip and not ip.startswith("127."):
-            return ip
-    except Exception:
+            default_ip = _lan_ipv4(s.getsockname()[0])
+        if default_ip and (not preferred or preferred == default_ip):
+            return default_ip
+    except OSError:
         pass
+
+    # Offline LANs may have no default route. Check all addresses, not just
+    # the first hostname result (which can be 127.0.0.1).
+    fallback_ip = default_ip
     try:
         host_name = socket.gethostname()
-        ip = socket.gethostbyname(host_name)
-        if ip and not ip.startswith("127."):
-            return ip
-    except Exception:
+        first = _lan_ipv4(socket.gethostbyname(host_name))
+        if first:
+            if not preferred or first == preferred:
+                return first
+            fallback_ip = fallback_ip or first
+    except OSError:
         pass
-    return "127.0.0.1"
+    try:
+        for *_, address in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = _lan_ipv4(address[0])
+            if ip and ip == preferred:
+                return ip
+            fallback_ip = fallback_ip or ip
+    except OSError:
+        pass
+    return fallback_ip
 
 
 def get_public_base_url(config_file=None, config_dict=None):

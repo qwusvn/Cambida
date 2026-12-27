@@ -42,7 +42,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from functools import wraps
-from io import BytesIO
 from logging.handlers import RotatingFileHandler
 from urllib.parse import quote, unquote, urlparse, urlencode
 import urllib.request
@@ -98,10 +97,7 @@ except ImportError:
     discover_lan_cameras = None
     inspect_device_channels = None
 
-try:
-    import qrcode
-except ImportError:
-    qrcode = None
+from routes.qr import generate_table_qr
 
 
 if getattr(sys, "frozen", False):
@@ -6725,35 +6721,14 @@ def api_admin_tunnel_check():
 @app.route("/qr/table/<table_id>.png")
 @admin_required
 def table_qr(table_id):
-    if qrcode is None:
-        return "Thiếu thư viện qrcode. Hãy cài dependencies trước khi build.", 503
-    table = next(
-        (item for item in CONFIG.get("tables", []) if str(item.get("id")) == str(table_id)),
-        None,
+    png, error, status = generate_table_qr(
+        table_id, CONFIG.get("tables", []), CONFIG.get("server_port"), request.host
     )
-    if not table or not table.get("camera_id"):
-        return "Bàn không tồn tại hoặc chưa gán camera", 404
-    port = int(CONFIG.get("server_port") or 8000)
-    req_host = request.host.split(":")[0].strip().lower()
-    is_lan = False
-    try:
-        ip_obj = ipaddress.ip_address(req_host)
-        if ip_obj.is_private and not ip_obj.is_loopback:
-            is_lan = True
-    except ValueError:
-        pass
-
-    if is_lan:
-        lan_base = request.url_root.rstrip("/")
-    else:
-        lan_ip = get_local_lan_ip()
-        lan_base = f"http://{lan_ip}:{port}"
-
-    target_url = f"{lan_base}/replay/cam{int(table['camera_id'])}"
-    image = qrcode.make(target_url, border=2)
-    output = BytesIO()
-    image.save(output, format="PNG")
-    return Response(output.getvalue(), mimetype="image/png")
+    return Response(
+        error if error else png, status=status,
+        mimetype="text/plain" if error else "image/png",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.route("/cut")
@@ -8022,7 +7997,6 @@ from camera_modules.table_access import install_table_access
 from services import video_cutter as _video_cutter
 from services.video_cutter import safe_video_filename, _valid_camera_id, _parse_local_datetime_value
 from services.live_streamer import gen_frames
-from services.network import get_local_lan_ip
 
 install_table_access(
     app,
